@@ -17,8 +17,8 @@ const log = logger('web');
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const SESSION_DAYS = 14;
 const TYPES = { '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
-// Permissions MNH asks for when invited: roles, kick/ban/timeout, manage messages, reactions, voice.
-export const INVITE_PERMISSIONS = '1099780156502';
+// Permissions MNH asks for when invited: see the wiki page Permissions.
+export const INVITE_PERMISSIONS = '1099783564374';
 
 const sign = (secret, v) => crypto.createHmac('sha256', secret).update(v).digest('base64url');
 export function signed(secret, value) { return `${value}.${sign(secret, value)}`; }
@@ -160,11 +160,8 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
 
   async function afterVerify(userId) {
     if (!ctx.client) return;
-    const { syncRoles } = await import('../bot/helpers.js');
-    for (const g of ctx.client?.guilds.cache.values() || []) {
-      const m = await g.members.fetch(userId).catch(() => null);
-      if (m) await syncRoles(ctx, m).catch(() => {});
-    }
+    const { syncEverywhere } = await import('../bot/helpers.js');
+    await syncEverywhere(ctx, userId);
   }
 
   // ------------------------------------------------------------------ routing

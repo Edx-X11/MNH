@@ -31,7 +31,6 @@ export function readConfig(env = process.env) {
       clientId: env.DISCORD_CLIENT_ID || '',
       clientSecret: env.DISCORD_CLIENT_SECRET || '',
       devGuildId: env.DISCORD_DEV_GUILD_ID || '',
-      ownerIds: (env.BOT_OWNER_IDS || '').split(',').map((s) => s.trim()).filter(Boolean),
     },
     web: {
       enabled: bool(env.WEB_ENABLED, true),
@@ -39,7 +38,6 @@ export function readConfig(env = process.env) {
       host: env.WEB_HOST || '0.0.0.0',
       publicUrl: (env.PUBLIC_URL || 'http://localhost:8080').replace(/\/+$/, ''),
       sessionSecret: env.SESSION_SECRET || '',
-      trustProxy: bool(env.TRUST_PROXY, false),
     },
     vrchat: {
       username: env.VRCHAT_USERNAME || '',

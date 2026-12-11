@@ -44,6 +44,16 @@ export async function syncRoles(ctx, member) {
   if (remove.length) await member.roles.remove(remove, 'MNH level roles');
 }
 
+/** After a VRChat link or unlink: update roles in every server the person shares with MNH. */
+export async function syncEverywhere(ctx, userId) {
+  let failed = 0;
+  for (const g of ctx.client?.guilds.cache.values() || []) {
+    const m = await g.members.fetch(userId).catch(() => null);
+    if (m) await syncRoles(ctx, m).catch(() => { failed++; });
+  }
+  return failed;
+}
+
 export async function levelUp(ctx, member, level, fallbackChannel) {
   const s = ctx.store.settings(member.guild.id).levels;
   await syncRoles(ctx, member).catch(() => {});

@@ -78,6 +78,14 @@ function toTrack(e, requestedBy) {
   };
 }
 
+/** Drops tracks longer than MUSIC_MAX_TRACK_MINUTES (live streams and unknown lengths stay). */
+export function limitLength(tracks, maxMinutes) {
+  if (!maxMinutes) return tracks;
+  const keep = tracks.filter((t) => !t.duration || t.duration <= maxMinutes * 60);
+  if (!keep.length) throw new SourceError(`That's longer than ${maxMinutes} minutes, the most this bot plays.`);
+  return keep;
+}
+
 /**
  * Turns a /play input into tracks (a playlist gives several). `opts` = { ytDlp, youtube, maxTracks }.
  */
@@ -93,7 +101,7 @@ export async function resolve(input, requestedBy, opts) {
   const tracks = entries.map((e) => toTrack(e, requestedBy)).filter((t) => t.url);
   if (!opts.youtube && tracks.some((t) => t.source === 'youtube')) throw new SourceError('That link leads to YouTube, which is switched off on this bot.');
   if (!tracks.length) throw new SourceError('Nothing found for that.');
-  return tracks;
+  return limitLength(tracks, opts.maxTrackMinutes);
 }
 
 /** Search results for autocomplete: up to 5 {name, value}. */
