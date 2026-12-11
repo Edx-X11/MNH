@@ -1,4 +1,5 @@
 // CI check: every command builds valid JSON for Discord, names are unique, limits are kept.
+import fs from 'node:fs';
 import { ALL, byName, COMPONENTS } from '../src/bot/commands/index.js';
 
 const problems = [];
@@ -23,5 +24,15 @@ for (const c of ALL) {
 }
 if (ALL.length > 100) problems.push('More than 100 commands.');
 for (const [k, v] of Object.entries(COMPONENTS)) if (typeof v !== 'function') problems.push(`component ${k} is not a function`);
+// the wiki's Commands page must mention every command and subcommand
+const wikiFile = new URL('../wiki/Commands.md', import.meta.url);
+if (fs.existsSync(wikiFile)) {
+  const wiki = fs.readFileSync(wikiFile, 'utf8');
+  for (const c of ALL) {
+    const j = c.data.toJSON();
+    const subs = (j.options || []).filter((o) => o.type === 1).map((o) => `/${j.name} ${o.name}`);
+    for (const name of subs.length ? subs : [`/${j.name}`]) if (!wiki.includes('`' + name)) problems.push(`wiki/Commands.md doesn't mention ${name}`);
+  }
+}
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`${ALL.length} commands OK (${total} bytes), ${Object.keys(COMPONENTS).length} component handlers: ${Object.keys(COMPONENTS).join(', ')}`);

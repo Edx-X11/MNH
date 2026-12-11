@@ -65,7 +65,10 @@ export function createBot(ctx) {
     const s = ctx.store.settings(m.guildId).levels;
     if (!s.enabled || s.ignoredChannels.includes(m.channelId)) return;
     const r = ctx.levels.onMessage(m.guildId, m.author.id, Date.now(), s);
-    if (r && r.after > r.before) await levelUp(ctx, m.member, r.after, m.channel).catch((e) => log.warn('level up', e));
+    if (!r) return;
+    if (r.after > r.before) await levelUp(ctx, m.member, r.after, m.channel).catch((e) => log.warn('level up', e));
+    // catches up level roles added after someone had already passed that level (at most once a minute per person)
+    else if (ctx.levels.rewards(m.guildId).length) await syncRoles(ctx, m.member).catch(() => {});
   });
 
   // ---------------------------------------------------------------- members
@@ -150,7 +153,7 @@ function startJobs(ctx) {
       const s = ctx.store.settings(guild.id).levels;
       if (!s.enabled || !s.voiceXpPerMinute) continue;
       for (const ch of guild.channels.cache.filter((c) => c.isVoiceBased()).values()) {
-        if (guild.afkChannelId === ch.id) continue;
+        if (guild.afkChannelId === ch.id || s.ignoredChannels.includes(ch.id)) continue;
         const people = ch.members.filter((m) => !m.user.bot && !m.voice.selfDeaf && !m.voice.serverDeaf);
         if (people.size < 2) continue;
         for (const m of people.values()) {

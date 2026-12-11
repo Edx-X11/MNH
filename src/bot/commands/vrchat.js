@@ -4,7 +4,7 @@ import { COLORS, statusColor } from '../../theme.js';
 import { profileUrl, trustRank, VRChatError } from '../../services/vrchat.js';
 import { STATUS_URL, componentIcon, humanStatus, fetchStatus } from '../../services/vrcstatus.js';
 import { STEAMDB_CHART, sparkline, fmt } from '../../services/players.js';
-import { syncRoles } from '../helpers.js';
+import { syncEverywhere } from '../helpers.js';
 
 const verifyRow = () => new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId('vrc:verify').setLabel('Verify').setEmoji('✅').setStyle(ButtonStyle.Success),
@@ -67,10 +67,7 @@ async function finishVerify(i, ctx) {
   try {
     const u = await ctx.linking.verify(i.user.id);
     let roleNote = '';
-    if (i.inGuild()) {
-      const member = await i.guild.members.fetch(i.user.id).catch(() => null);
-      if (member) await syncRoles(ctx, member).catch(() => { roleNote = ' (I couldn\'t give you the verified role: ask an admin to check my role position.)'; });
-    }
+    if (await syncEverywhere(ctx, i.user.id)) roleNote = ' (I couldn\'t give you the verified role in every server: ask an admin to check my role position.)';
     return respond(i, { embeds: [embed(COLORS.success).setDescription(`✅ Linked to **[${u.displayName}](${profileUrl(u.id)})**. You can remove the code from your bio now.${roleNote}`)], components: [] }, { ephemeral: true });
   } catch (e) {
     if (e instanceof VRChatError) return respond(i, { embeds: [embed(COLORS.warning).setDescription('⚠️ ' + e.message)], components: e.code === 'no-code' ? [verifyRow()] : [] }, { ephemeral: true });

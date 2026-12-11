@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, youtubeAllowed, searchPrefix, formatDuration, RADIO } from '../src/services/music/sources.js';
+import { limitLength, classify, youtubeAllowed, searchPrefix, formatDuration, RADIO } from '../src/services/music/sources.js';
 import { Queue } from '../src/services/music/queue.js';
 
 test('links are sorted by source', () => {
@@ -53,4 +53,11 @@ test('queue: add, next, loop modes, skip, remove, move, limit', () => {
   assert.equal(q.totalSeconds(), q.tracks.length * 60);
   q.clear();
   assert.equal(q.tracks.length, 0);
+});
+
+test('tracks over the length limit are dropped', () => {
+  const list = [{ duration: 100 }, { duration: 4000 }, { duration: null }];
+  assert.equal(limitLength(list, 30).length, 2);
+  assert.equal(limitLength(list, 0).length, 3);
+  assert.throws(() => limitLength([{ duration: 4000 }], 30), /longer than 30 minutes/);
 });
