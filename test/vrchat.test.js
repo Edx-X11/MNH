@@ -39,7 +39,8 @@ test('login with authenticator 2FA, cookie kept, user fetched', async () => {
         return { body: { requiresTwoFactorAuth: ['totp', 'otp'] }, headers: { 'set-cookie': 'auth=abc; Path=/' } };
       }
       if (url.endsWith('/auth/twofactorauth/totp/verify')) {
-        assert.equal(JSON.parse(o.body).code, totp(secret));
+        // the code is made just before the request, so it may be from the previous 30 s window
+        assert.ok([totp(secret), totp(secret, Date.now() - 30_000)].includes(JSON.parse(o.body).code));
         assert.match(o.headers.Cookie, /auth=abc/);
         return { body: { verified: true }, headers: { 'set-cookie': 'twoFactorAuth=xyz; Path=/' } };
       }
