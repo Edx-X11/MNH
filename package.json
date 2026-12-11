@@ -9,10 +9,11 @@
   "main": "src/index.js",
   "engines": { "node": ">=22.13" },
   "scripts": {
-    "start": "node src/index.js",
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
     "deploy-commands": "node scripts/deploy-commands.js",
     "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "backup": "node scripts/backup.js"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.0",

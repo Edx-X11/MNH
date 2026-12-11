@@ -24,9 +24,14 @@ jobs:
         run: npm run check
       - name: Every file loads
         run: |
-          for f in $(find src scripts -name '*.js' ! -name index.js ! -name deploy-commands.js); do
+          for f in $(find src -name '*.js' ! -path src/index.js); do
             node -e "import('./$f').catch(e=>{console.error('$f',e);process.exit(1)})"
           done
+      - name: Backup script works
+        run: |
+          node -e "import('./src/db.js').then(m=>{const s=m.openStore('data');s.set('ci',1);s.close()})"
+          npm run backup
+          ls data/backups/*.db
       - name: Start-up refuses missing settings
         run: |
           set +e

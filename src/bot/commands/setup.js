@@ -21,7 +21,7 @@ export const commands = [
         .addBooleanOption((o) => o.setName('enabled').setDescription('On or off'))
         .addChannelOption((o) => o.setName('channel').setDescription('Where to welcome them').addChannelTypes(...TEXT))
         .addStringOption((o) => o.setName('message').setDescription('Welcome text (placeholders like {user} {server} {count})').setMaxLength(1500))
-        .addStringOption((o) => o.setName('dm').setDescription('Also send this as a private message (empty to stop)').setMaxLength(1500))
+        .addStringOption((o) => o.setName('dm').setDescription('Also send this as a DM ("off" to stop)').setMaxLength(1500))
         .addBooleanOption((o) => o.setName('test').setDescription('Send a test welcome for yourself')))
       .addSubcommand((s) => s.setName('goodbye').setDescription('Say goodbye when members leave')
         .addBooleanOption((o) => o.setName('enabled').setDescription('On or off'))
@@ -57,7 +57,7 @@ export const commands = [
         if (ch) { if (!canPost(i.guild, ch)) return replyFail(i, `I can't post in ${ch}: give me View Channel, Send Messages and Embed Links there.`); patch.channelId = ch.id; }
         const en = i.options.getBoolean('enabled'); if (en != null) patch.enabled = en;
         const msg = i.options.getString('message'); if (msg) patch.message = msg;
-        if (sub === 'welcome') { const dm = i.options.getString('dm'); if (dm != null) { patch.dmMessage = dm; patch.dm = Boolean(dm.trim()); } }
+        if (sub === 'welcome') { const dm = i.options.getString('dm'); if (dm != null) { const off = /^\s*(off|none|stop)?\s*$/i.test(dm); patch.dmMessage = off ? '' : dm; patch.dm = !off; } }
         if (patch.channelId && en == null && !S.settings(g)[sub].enabled) patch.enabled = true;
         const now = S.updateSettings(g, sub, patch);
         if (sub === 'welcome' && i.options.getBoolean('test')) {

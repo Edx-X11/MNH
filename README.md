@@ -8,7 +8,7 @@
 
 Link VRChat accounts · levels and leaderboards · welcomer · auto roles · click-an-emoji roles · VRChat status and player counts · music in voice · moderation
 
-Themed with [E_DX Rose](https://github.com/Edx-X11/E_DX-Rose) · made by etworks.xyz · GPL-3.0
+**[📖 Wiki](https://github.com/Edx-X11/MNH/wiki)** · themed with [E_DX Rose](https://github.com/Edx-X11/E_DX-Rose) · made by etworks.xyz · GPL-3.0
 
 </div>
 
@@ -33,6 +33,8 @@ Themed with [E_DX Rose](https://github.com/Edx-X11/E_DX-Rose) · made by etworks
 The bot's status says **Competing in the multiverse**.
 
 ## Commands
+
+Full details for every command: **[Commands on the wiki](https://github.com/Edx-X11/MNH/wiki/Commands)**.
 
 <details><summary>All commands</summary>
 
@@ -64,6 +66,8 @@ Admin commands are hidden from people without the matching Discord permission. S
 9. `/setup show` to check everything.
 
 ## Hosting it yourself (VPS)
+
+The short version is below. The wiki has the long one: [Self-hosting](https://github.com/Edx-X11/MNH/wiki/Self-Hosting), [Configuration](https://github.com/Edx-X11/MNH/wiki/Configuration), [Updating and backups](https://github.com/Edx-X11/MNH/wiki/Updating-and-Backups), [Troubleshooting](https://github.com/Edx-X11/MNH/wiki/Troubleshooting).
 
 You need a Linux server with Docker, and a domain name if you want the website.
 
@@ -140,6 +144,7 @@ src/
   bot/               Discord client, events, commands/
   web/               website (plain node:http), styles in web/public/
 test/                node:test tests
+wiki/                the wiki pages (published by .github/workflows/wiki.yml)
 ```
 
 ## Data and privacy
