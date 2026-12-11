@@ -18,6 +18,20 @@ We collect only the data necessary to operate the Service. This may include:
 - Server usage data such as server ID, channel ID, command usage, timestamps, error logs, and performance data.
 - Support messages or other information you send to us.
 
+What the bot itself stores, feature by feature:
+
+| Feature | What is stored | How long |
+| --- | --- | --- |
+| Levels | Your Discord user ID and, per server, your XP, message count and voice minutes. **Message text is not stored.** | Until you delete it (`/privacy delete` or the website), a server admin resets it, or MNH leaves that server. |
+| VRChat linking | Your VRChat user ID and display name, and when the link was verified. While you are linking, the code and the account you picked. | Link: until you unlink or delete your data. Pending code: 1 hour. |
+| Moderation | Warnings given to you in a server: the reason, who gave it and when. | Until a moderator removes them or MNH leaves the server. They are kept when you delete your own data, because server moderators may need them (legitimate interests). |
+| Reminders | The text and time of reminders you set. | Until they are sent. |
+| Website login | A session with your Discord name, avatar link and the IDs of servers you share with MNH. Your Discord access token is not kept. | 14 days, or until you log out. |
+| Server settings | Channel and role IDs that admins choose in `/setup`. | Until MNH leaves the server. |
+| Message logs (optional) | If a server turns on message logs, deleted or edited messages are posted to that server's log channel. MNH does not keep a copy. | Not stored by MNH. |
+
+MNH also stores VRChat's public service status and public player counts (from status.vrchat.com, the Steam Web API and the VRChat API). These are not personal data.
+
 We do not intentionally collect passwords, payment details, private messages, or unnecessary profile data.
 
 ## 3. How we use data
@@ -33,13 +47,17 @@ We rely on the following lawful bases under UK GDPR:
 - **Legal obligation:** where required by law.
 - **Consent:** where needed for optional features or non-essential cookies.
 
-## 5. Discord authentication
+## 5. VRChat
+
+When you link a VRChat account, MNH reads that account's public profile through the VRChat API, using a separate VRChat account run for the bot, to check the code in your bio. MNH never asks for your VRChat password. VRChat processes data under its own privacy policy. MNH is not made by, or connected with, VRChat Inc.
+
+## 5a. Discord authentication
 
 MNH uses Discord authentication, and accounts are handled through Discord rather than a separate internal password system. When you sign in or use the bot, Discord may share limited information with us that is necessary to identify your account and operate the Service. Discord processes data independently under its own privacy policy, which also applies to your use of Discord.
 
 ## 6. Cookies and logs
 
-If the web app uses cookies, we limit them to what is necessary for the Service unless you choose to allow optional cookies. We may also store server logs for security, troubleshooting, abuse prevention, and performance monitoring.
+The website uses two strictly necessary cookies: `mnh_sid` keeps you logged in (14 days) and `mnh_state` protects the Discord login (10 minutes). There are no analytics or advertising cookies. We may also store server logs for security, troubleshooting, abuse prevention, and performance monitoring.
 
 ## 7. Sharing information
 
@@ -47,7 +65,7 @@ We do not sell your personal data. We may share limited information only with tr
 
 ## 8. Retention
 
-We keep personal data only for as long as needed to run the Service and meet legal obligations. Support emails are retained only as long as needed to resolve the issue. Server usage logs are retained for operational and security purposes and then deleted or anonymised after [insert retention period].
+We keep personal data only for as long as needed to run the Service and meet legal obligations. Support emails are retained only as long as needed to resolve the issue. Server usage logs are retained for operational and security purposes and then deleted or anonymised after 30 days. Retention for each kind of bot data is listed in section 2.
 
 ## 9. Security
 
@@ -55,7 +73,7 @@ We use reasonable technical and organisational measures to protect personal data
 
 ## 10. Your rights
 
-Under UK GDPR, you may have the right to be informed, access your personal data, correct inaccurate information, delete your data in some cases, restrict processing in some cases, object to processing based on legitimate interests, request data portability in some cases, and withdraw consent where processing is based on consent. To exercise your rights, email [ADMIN@ETWORKS.XYZ](mailto:ADMIN@ETWORKS.XYZ).
+Under UK GDPR, you may have the right to be informed, access your personal data, correct inaccurate information, delete your data in some cases, restrict processing in some cases, object to processing based on legitimate interests, request data portability in some cases, and withdraw consent where processing is based on consent. You can download your data at any time with `/privacy export` in Discord or on the website (My profile → Download my data), and delete it with `/privacy delete` or on the website. For anything else, email [ADMIN@ETWORKS.XYZ](mailto:ADMIN@ETWORKS.XYZ).
 
 ## 11. Children
 

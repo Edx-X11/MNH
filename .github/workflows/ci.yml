@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Check every slash command
+        run: npm run check
+      - name: Every file loads
+        run: |
+          for f in $(find src scripts -name '*.js' ! -name index.js ! -name deploy-commands.js); do
+            node -e "import('./$f').catch(e=>{console.error('$f',e);process.exit(1)})"
+          done
+      - name: Start-up refuses missing settings
+        run: |
+          set +e
+          out=$(node src/index.js 2>&1); code=$?
+          echo "$out"
+          test $code -eq 1 && echo "$out" | grep -q DISCORD_TOKEN
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t mnh:ci .
+      - name: Tools are in the image
+        run: |
+          docker run --rm --entrypoint sh mnh:ci -c 'ffmpeg -version | head -1 && yt-dlp --version && node --version'
+          docker run --rm --entrypoint node mnh:ci scripts/check.js

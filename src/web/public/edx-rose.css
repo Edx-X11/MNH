@@ -1,0 +1,48 @@
+/* E_DX Rose 1.0.0
+/* https://github.com/Edx-X11/E_DX-Rose (MIT). Made by build/build.js from palette.json. */
+:root {
+  --edx-night0: #0f080c; /* Deep Night: Outer frame, title bars, terminal and editor gutters */
+  --edx-night1: #160c12; /* Night: Main background */
+  --edx-night2: #24131b; /* Panel: Panels, cards, sidebars, inactive tabs */
+  --edx-night3: #331a26; /* Raised: Buttons, hover, selection, active line */
+  --edx-night4: #4a2735; /* Border: Borders, dividers, scrollbars, inactive controls */
+  --edx-petal0: #9e8c99; /* Fog: Comments, placeholders, disabled text */
+  --edx-petal1: #b9a0a7; /* Dim: Secondary text, captions, line numbers */
+  --edx-petal2: #f1dfe3; /* Ink: Main text */
+  --edx-petal3: #fff4f6; /* Bright: Selected and emphasised text */
+  --edx-bloom0: #c46b78; /* Deep Rose: Primary buttons, active toggles, focus fill */
+  --edx-bloom1: #e7a3ad; /* Rose: Headings, accent bars, cursor, keywords */
+  --edx-bloom2: #f3c1c9; /* Blush: Links, highlights */
+  --edx-storm: #c45478; /* Storm: Danger buttons and fills (crashes, delete) */
+  --edx-red: #ec7a98; /* Thunder: Errors, deletions */
+  --edx-amber: #f0a359; /* Sunset: Warnings, numbers, modified */
+  --edx-green: #8fd6a5; /* Clear: Success, strings, additions */
+  --edx-cyan: #78c2c0; /* Mist: Types, info */
+  --edx-blue: #6694d9; /* Rain: Functions, information */
+  --edx-sky: #8cb0e8; /* Sky: Bright blue, properties */
+  --edx-lilac: #b9a0f0; /* Lilac: Constants, panel messages */
+  --edx-dusk: #8c6bc7; /* Dusk: Night-time accent, decorators */
+  --edx-snow: #e0e6f5; /* Snow: Cool white, operators */
+
+  /* Roles */
+  --edx-background: var(--edx-night1);
+  --edx-surface: var(--edx-night2);
+  --edx-raised: var(--edx-night3);
+  --edx-frame: var(--edx-night0);
+  --edx-border: var(--edx-night4);
+  --edx-text: var(--edx-petal2);
+  --edx-text-muted: var(--edx-petal1);
+  --edx-text-faint: var(--edx-petal0);
+  --edx-text-bright: var(--edx-petal3);
+  --edx-accent: var(--edx-bloom1);
+  --edx-accent-strong: var(--edx-bloom0);
+  --edx-link: var(--edx-bloom2);
+  --edx-error: var(--edx-red);
+  --edx-danger: var(--edx-storm);
+  --edx-warning: var(--edx-amber);
+  --edx-success: var(--edx-green);
+  --edx-info: var(--edx-blue);
+  --edx-cursor: var(--edx-bloom1);
+  --edx-selection: var(--edx-night3);
+  --edx-selection-text: var(--edx-petal3);
+}
