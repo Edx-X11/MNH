@@ -1,0 +1,24 @@
+{
+  "name": "mnh",
+  "version": "1.0.0",
+  "description": "MNH: a Discord bot and web app for VRChat communities. VRChat account linking, levels, welcomer, auto roles, reaction roles, music, VRChat status, moderation.",
+  "license": "GPL-3.0-only",
+  "author": "etworks.xyz",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy-commands": "node scripts/deploy-commands.js",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.0",
+    "@snazzah/davey": "^0.1.6",
+    "discord.js": "^14.21.0",
+    "libsodium-wrappers": "^0.7.15",
+    "opusscript": "^0.1.1"
+  }
+}

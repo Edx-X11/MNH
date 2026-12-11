@@ -1,0 +1,16 @@
+# docker compose up -d   (settings go in .env next to this file; see .env.example)
+services:
+  mnh:
+    build: .
+    image: mnh
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - mnh-data:/data
+    # The website. Put a reverse proxy (Caddy, nginx) in front for HTTPS and keep this on localhost.
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  mnh-data:

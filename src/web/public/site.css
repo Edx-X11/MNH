@@ -1,0 +1,28 @@
+/* MNH website, on top of edx-rose.css (E_DX Rose variables). */
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,color-mix(in srgb,var(--edx-bloom0) 22%,transparent),transparent 60%),var(--edx-night1);color:var(--edx-petal2);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--edx-bloom2)}a:hover{color:var(--edx-petal3)}
+header{display:flex;gap:1.5rem;align-items:center;padding:.8rem 1.5rem;background:color-mix(in srgb,var(--edx-night0) 85%,transparent);border-bottom:1px solid var(--edx-night4);position:sticky;top:0;backdrop-filter:blur(8px);flex-wrap:wrap}
+.brand{display:flex;gap:.5rem;align-items:center;font-weight:700;color:var(--edx-bloom1);text-decoration:none;font-size:1.15rem}
+nav{display:flex;gap:1rem;flex:1;flex-wrap:wrap}nav a{text-decoration:none;color:var(--edx-petal1)}nav a[aria-current]{color:var(--edx-bloom1);border-bottom:2px solid var(--edx-bloom1)}
+.account{display:flex;gap:.6rem;align-items:center}.who{display:flex;gap:.4rem;align-items:center}.who img{border-radius:50%}
+main{width:min(1000px,100% - 2rem);margin:2rem auto;flex:1}
+footer{padding:1.2rem;text-align:center;color:var(--edx-petal0);font-size:.85rem;border-top:1px solid var(--edx-night4)}
+h1,h2,h3{color:var(--edx-bloom1);line-height:1.2}h1{font-size:2.1rem;margin:.2rem 0 1rem}
+.card{background:color-mix(in srgb,var(--edx-night2) 92%,transparent);border:1px solid var(--edx-night4);border-radius:14px;padding:1.2rem 1.4rem;margin:1rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.stat{font-size:2rem;font-weight:700;color:var(--edx-petal3)}.muted{color:var(--edx-petal0)}
+.button,button{display:inline-block;background:var(--edx-bloom0);color:var(--edx-petal3);border:0;border-radius:9px;padding:.5rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.button:hover,button:hover{background:var(--edx-bloom1);color:var(--edx-night0)}
+button.danger{background:var(--edx-storm)}button.link{background:none;color:var(--edx-petal1);padding:0;font-weight:400}
+table{width:100%;border-collapse:collapse}td,th{padding:.45rem .5rem;text-align:left;border-bottom:1px solid var(--edx-night3)}th{color:var(--edx-petal1);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.avatar{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:.5rem}
+.bar{height:8px;border-radius:4px;background:var(--edx-night3);overflow:hidden}.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--edx-bloom0),var(--edx-bloom1))}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.85rem;background:var(--edx-night3)}
+.s-operational,.s-none{color:var(--edx-green)}.s-degraded_performance,.s-minor{color:var(--edx-amber)}.s-partial_outage,.s-major{color:var(--edx-red)}.s-major_outage,.s-critical{color:var(--edx-storm)}.s-under_maintenance,.s-maintenance{color:var(--edx-sky)}
+.chart{width:100%;height:auto}.chart .grid{stroke:var(--edx-night3)}.chart .axis{fill:var(--edx-petal0);font-size:11px}
+.chart .line{fill:none;stroke-width:2;stroke-linejoin:round}.line.steam{stroke:var(--edx-sky)}.line.online{stroke:var(--edx-bloom1)}
+.legend{font-size:.85rem;color:var(--edx-petal1)}.key{display:inline-block;width:14px;height:3px;margin:0 .3rem 0 .8rem;vertical-align:middle}.key.steam{background:var(--edx-sky)}.key.online{background:var(--edx-bloom1)}
+code{background:var(--edx-night3);padding:.1rem .35rem;border-radius:5px;color:var(--edx-petal3)}
+.notice{border-left:4px solid var(--edx-amber)}.ok{border-left:4px solid var(--edx-green)}
