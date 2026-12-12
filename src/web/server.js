@@ -58,7 +58,10 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
     return row ? { id, userId: row.user_id, ...JSON.parse(row.data) } : null;
   }
 
+  // Rose Dawn (light) or E_DX Rose (dark), picked with the theme link: kept in a cookie, so no script is needed
+  const themeOf = (req) => { const t = parseCookies(req.headers.cookie).mnh_theme; return t === 'light' || t === 'dark' ? t : null; };
   function send(res, status, html, headers = {}) {
+    if (res.mnhTheme && typeof html === 'string') html = html.replace('<html lang="en-GB">', `<html lang="en-GB" data-theme="${res.mnhTheme}">`);
     res.writeHead(status, {
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Security-Policy': "default-src 'self'; img-src 'self' https://cdn.discordapp.com data:; style-src 'self'; script-src 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'; base-uri 'none'",
@@ -169,6 +172,16 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
     const s = session(req);
+    res.mnhTheme = themeOf(req);
+
+    // the theme links: light, dark, or auto (follow the device), then back to the page they were on
+    if (req.method === 'GET' && p === '/theme') {
+      const set = url.searchParams.get('set');
+      const ref = (() => { try { const r = new URL(req.headers.referer || '/', 'http://x'); return r.host === (req.headers.host || r.host) ? r.pathname + r.search : '/'; } catch { return '/'; } })();
+      const back = ref.startsWith('/') && !ref.startsWith('//') && !ref.startsWith('/theme') ? ref : '/';
+      if (set === 'light' || set === 'dark') return redirect(res, back, { 'Set-Cookie': cookie('mnh_theme', set, 365 * 86400) });
+      return redirect(res, back, { 'Set-Cookie': cookie('mnh_theme', '', 0) });
+    }
 
     if (req.method === 'GET' && p.startsWith('/static/')) {
       const file = path.join(PUBLIC, path.basename(p));

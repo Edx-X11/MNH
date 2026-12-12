@@ -105,3 +105,22 @@ test('website: public pages, login, profile, VRChat link, data export and delete
     assert.equal((await get(base + '/me', sid)).headers.get('location'), '/login', 'deleting also logs out');
   });
 });
+
+test('website: the theme link sets Rose Dawn or E_DX Rose with a cookie, and goes back to the page', async () => {
+  await withServer(async ({ base }) => {
+    const plain = await (await get(base + '/status')).text();
+    assert.match(plain, /<html lang="en-GB">/);
+    assert.match(plain, /class="theme-link to-light"/);
+    const light = await fetch(base + '/theme?set=light', { redirect: 'manual', headers: { referer: base + '/status?range=week' } });
+    assert.equal(light.status, 303);
+    assert.equal(light.headers.get('location'), '/status?range=week');
+    assert.match(light.headers.get('set-cookie'), /^mnh_theme=light;.*HttpOnly/);
+    assert.match(await (await get(base + '/status', 'mnh_theme=light')).text(), /<html lang="en-GB" data-theme="light">/);
+    assert.match(await (await get(base + '/', 'mnh_theme=dark')).text(), /<html lang="en-GB" data-theme="dark">/);
+    assert.match(await (await get(base + '/', 'mnh_theme=<script>')).text(), /<html lang="en-GB">/);
+    // back to following the device; never sent off to another site
+    const auto = await fetch(base + '/theme?set=auto', { redirect: 'manual', headers: { referer: 'https://evil.example/x' } });
+    assert.equal(auto.headers.get('location'), '/');
+    assert.match(auto.headers.get('set-cookie'), /^mnh_theme=;.*Max-Age=0/);
+  });
+});

@@ -26,3 +26,63 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .legend{font-size:.85rem;color:var(--edx-petal1)}.key{display:inline-block;width:14px;height:3px;margin:0 .3rem 0 .8rem;vertical-align:middle}.key.steam{background:var(--edx-sky)}.key.online{background:var(--edx-bloom1)}
 code{background:var(--edx-night3);padding:.1rem .35rem;border-radius:5px;color:var(--edx-petal3)}
 .notice{border-left:4px solid var(--edx-amber)}.ok{border-left:4px solid var(--edx-green)}
+
+/* Rose Dawn, the light theme: when the device prefers light, unless the theme link picked dark; or when it picked light. */
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]){
+  --edx-night0: #efe2e5;
+  --edx-night1: #fbf4f5;
+  --edx-night2: #f5e9ec;
+  --edx-night3: #ecd9de;
+  --edx-night4: #dcc0c7;
+  --edx-petal0: #725a68;
+  --edx-petal1: #5c4452;
+  --edx-petal2: #3a2430;
+  --edx-petal3: #22121a;
+  --edx-bloom0: #933f53;
+  --edx-bloom1: #9e475c;
+  --edx-bloom2: #8a3449;
+  --edx-storm: #b0365e;
+  --edx-red: #ae3249;
+  --edx-amber: #8d520d;
+  --edx-green: #26704a;
+  --edx-cyan: #24706e;
+  --edx-blue: #3461ad;
+  --edx-sky: #2f5fae;
+  --edx-lilac: #7350b8;
+  --edx-dusk: #6b47a6;
+  --edx-snow: #556070;
+  color-scheme: light;
+}}
+:root[data-theme=light]{
+  --edx-night0: #efe2e5;
+  --edx-night1: #fbf4f5;
+  --edx-night2: #f5e9ec;
+  --edx-night3: #ecd9de;
+  --edx-night4: #dcc0c7;
+  --edx-petal0: #725a68;
+  --edx-petal1: #5c4452;
+  --edx-petal2: #3a2430;
+  --edx-petal3: #22121a;
+  --edx-bloom0: #933f53;
+  --edx-bloom1: #9e475c;
+  --edx-bloom2: #8a3449;
+  --edx-storm: #b0365e;
+  --edx-red: #ae3249;
+  --edx-amber: #8d520d;
+  --edx-green: #26704a;
+  --edx-cyan: #24706e;
+  --edx-blue: #3461ad;
+  --edx-sky: #2f5fae;
+  --edx-lilac: #7350b8;
+  --edx-dusk: #6b47a6;
+  --edx-snow: #556070;
+  color-scheme: light;
+}
+/* text on rose buttons: white on Rose Dawn */
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]) .button,:root:not([data-theme=dark]) button:not(.link){color:#fff}}
+:root[data-theme=light] .button,:root[data-theme=light] button:not(.link){color:#fff}
+/* the theme link: show the one that changes the current look */
+.theme-link{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--edx-night4);color:var(--edx-petal1)}
+.theme-link:hover{color:var(--edx-bloom1);border-color:var(--edx-bloom1)}.theme-link.to-dark{display:none}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]) .theme-link.to-dark{display:inline-flex}:root:not([data-theme=dark]) .theme-link.to-light{display:none}}
+:root[data-theme=light] .theme-link.to-dark{display:inline-flex}:root[data-theme=light] .theme-link.to-light{display:none}
