@@ -6,9 +6,11 @@
 
 **A Discord bot and website for VRChat communities, *competing in the multiverse*.**
 
+A free, open-source VRChat Discord bot with a web dashboard: members link their VRChat accounts, earn levels, get welcomed and pick roles, and your server can show VRChat status and play music in voice.
+
 Link VRChat accounts · levels and leaderboards · welcomer · auto roles · click-an-emoji roles · VRChat status and player counts · music in voice · moderation
 
-**[📖 Wiki](https://github.com/Edx-X11/MNH/wiki)** · themed with [E_DX Rose](https://github.com/Edx-X11/E_DX-Rose) · made by etworks.xyz · GPL-3.0
+**[📖 Wiki](https://github.com/Edx-X11/MNH/wiki)** · themed with [E_DX Rose](https://edx-x11.github.io/E_DX-Rose/) · made by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) · GPL-3.0
 
 </div>
 
