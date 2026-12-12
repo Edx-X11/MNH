@@ -1,6 +1,12 @@
 // Small HTML helpers for the website: escaping, the page frame, SVG charts and a tiny Markdown reader.
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Switches between E_DX Rose (dark) and Rose Dawn (light). site.css shows only the one that changes the current look.
+const THEME_LINKS = '<a class="theme-link to-light" href="/theme?set=light" title="Switch to the light theme" aria-label="Switch to the light theme">'
+  + '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></a>'
+  + '<a class="theme-link to-dark" href="/theme?set=dark" title="Switch to the dark theme" aria-label="Switch to the dark theme">'
+  + '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></a>';
+
 export function page({ title, user, body, active = '' }) {
   const nav = [['/', 'Home'], ['/status', 'VRChat status'], ['/me', 'My profile'], ['/privacy', 'Privacy']]
     .map(([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
@@ -8,9 +14,9 @@ export function page({ title, user, body, active = '' }) {
     ? `<span class="who"><img src="${esc(user.avatar)}" alt="" width="24" height="24">${esc(user.name)}</span><form method="post" action="/logout"><input type="hidden" name="csrf" value="${esc(user.csrf)}"><button class="link">Log out</button></form>`
     : '<a class="button" href="/login">Log in with Discord</a>';
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · MNH</title><meta name="color-scheme" content="dark"><link rel="stylesheet" href="/static/edx-rose.css"><link rel="stylesheet" href="/static/site.css">
-<link rel="icon" href="/static/icon.svg"></head><body><header><a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">MNH</a><nav>${nav}</nav><div class="account">${who}</div></header>
-<main>${body}</main><footer>MNH · <a href="https://github.com/Edx-X11/MNH">source (GPL-3.0)</a> · <a href="/terms">terms</a> · <a href="/privacy">privacy</a> · themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a> · competing in the multiverse</footer></body></html>`;
+<title>${esc(title)} · MNH</title><meta name="color-scheme" content="dark light"><link rel="stylesheet" href="/static/edx-rose.css"><link rel="stylesheet" href="/static/site.css">
+<link rel="icon" href="/static/icon.svg"></head><body><header><a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">MNH</a><nav>${nav}</nav><div class="account">${THEME_LINKS}${who}</div></header>
+<main>${body}</main><footer>MNH · <a href="https://github.com/Edx-X11/MNH">source (GPL-3.0)</a> · <a href="/terms">terms</a> · <a href="/privacy">privacy</a> · <a href="/theme?set=auto">match my device's theme</a> · themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a> · competing in the multiverse</footer></body></html>`;
 }
 
 /** Line chart as inline SVG. `series`: [{ label, values (null = gap), cls }]. */

@@ -30,7 +30,7 @@ Link VRChat accounts · levels and leaderboards · welcomer · auto roles · cli
 | 🛡️ **Moderation** | `/warn`, `/timeout`, `/kick`, `/ban`, `/purge`, `/slowmode` and a log channel for joins, leaves, bans, and deleted or edited messages. |
 | 🧰 **Utility** | `/serverinfo`, `/userinfo`, `/avatar`, `/remind`, `/help`, `/ping`. |
 | 🔒 **Privacy** | `/privacy export` and `/privacy delete`, on Discord and on the website. |
-| 🌐 **Website** | Log in with Discord to see your levels in each server, link VRChat, view leaderboards, VRChat status with charts, and download or delete your data. |
+| 🌐 **Website** | Log in with Discord to see your levels in each server, link VRChat, view leaderboards, VRChat status with charts, and download or delete your data. Dark (E_DX Rose) or light (Rose Dawn), matching your device unless you pick one with the sun/moon button; it needs no JavaScript. |
 
 The bot's status says **Competing in the multiverse**.
 
