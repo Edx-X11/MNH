@@ -10,7 +10,7 @@ A free, open-source VRChat Discord bot with a web dashboard: members link their 
 
 Link VRChat accounts · levels and leaderboards · welcomer · auto roles · click-an-emoji roles · VRChat status and player counts · music in voice · moderation
 
-**[📖 Wiki](https://github.com/Edx-X11/MNH/wiki)** · themed with [E_DX Rose](https://rose.etworks.xyz/) · made by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) · GPL-3.0
+**[🌐 Website](https://mnh.etworks.xyz/)** · **[📖 Wiki](https://github.com/Edx-X11/MNH/wiki)** · themed with [E_DX Rose](https://rose.etworks.xyz/) · made by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) · GPL-3.0
 
 </div>
 
