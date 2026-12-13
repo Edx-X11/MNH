@@ -1,0 +1,9 @@
+{
+  "url": "https://mnh.etworks.xyz/",
+  "pages": [
+    {"src": "privacy-policy.md", "out": "privacy.html", "title": "MNH Privacy Policy",
+     "description": "How MNH, the Discord bot and website for VRChat communities, collects, uses and protects personal data."},
+    {"src": "terms-of-service.md", "out": "terms.html", "title": "MNH Terms of Service",
+     "description": "The terms for using MNH, the Discord bot and website for VRChat communities."}
+  ]
+}

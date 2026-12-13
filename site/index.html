@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNH: a Discord bot and website for VRChat communities</title>
+<meta name="description" content="MNH is a free, open-source Discord bot with a web dashboard for VRChat communities: VRChat account linking, levels, welcomes, roles, VRChat status, music and moderation.">
+<meta name="theme-color" content="#160c12">
+<link rel="canonical" href="https://mnh.etworks.xyz/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="etworks.xyz">
+<meta property="og:title" content="MNH">
+<meta property="og:description" content="A Discord bot and website for VRChat communities: account linking, levels, roles, status and music.">
+<meta property="og:url" content="https://mnh.etworks.xyz/">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MNH", "url": "https://mnh.etworks.xyz/",
+ "applicationCategory": "CommunicationApplication", "operatingSystem": "Linux (Docker)",
+ "description": "A Discord bot and web dashboard for VRChat communities.", "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+ "codeRepository": "https://github.com/Edx-X11/MNH", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+ "author": {"@type": "Person", "name": "Maddie/Matta", "alternateName": "E_DX", "url": "https://etworks.xyz/"}}
+</script>
+<link rel="stylesheet" href="edx-load.css">
+<script src="edx-load.js"></script>
+</head>
+<body>
+<div class="edx-load" aria-hidden="true"><img src="edx-logo.png" width="112" height="112" alt=""><p>MNH<span>mnh.etworks.xyz</span></p><b><i></i></b></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <a class="mark" href="https://etworks.xyz/"><span class="sub">mnh</span><span class="apex">.etworks.xyz</span></a>
+  <nav aria-label="Site">
+    <a href="https://github.com/Edx-X11/MNH/wiki">Wiki</a>
+    <a href="https://github.com/Edx-X11/MNH">Source</a>
+    <a href="https://etworks.xyz/">All projects</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero single" id="main">
+  <div>
+    <div class="title-row"><img src="icon.svg" width="88" height="88" alt=""><h1>MNH</h1></div>
+    <p class="lede">A Discord bot and website for <b>VRChat communities</b>. Members link their VRChat accounts, earn levels,
+      get welcomed and pick their roles, and your server can follow VRChat's status and play music in voice.</p>
+    <p class="actions">
+      <a class="btn" href="#host">Host your own</a>
+      <a class="btn ghost" href="https://github.com/Edx-X11/MNH/wiki">Read the wiki</a>
+    </p>
+    <p class="small">Free and open source under the GPL-3.0. Themed with <a href="https://rose.etworks.xyz/">E_DX Rose</a>.</p>
+  </div>
+</section>
+
+<section class="get" aria-labelledby="what-h">
+  <h2 id="what-h">What it does</h2>
+  <ul class="feats">
+    <li><h3>VRChat linking</h3><p>Members prove a VRChat account is theirs with a code in their bio. Servers can give linked members a role.</p></li>
+    <li><h3>Levels</h3><p>XP for chatting and for time in voice with other people, with leaderboards and roles given at set levels.</p></li>
+    <li><h3>Welcomes</h3><p>Welcome and goodbye messages in a channel or by DM, with the member's name and join number.</p></li>
+    <li><h3>Roles</h3><p>Roles given on join, and panels where people click an emoji to pick a role.</p></li>
+    <li><h3>VRChat status and players</h3><p>Alerts when VRChat has problems, and player counts with 24-hour and 7-day charts.</p></li>
+    <li><h3>Music</h3><p>SoundCloud, radio streams and audio links in voice, with a queue, loop, shuffle and a DJ role.</p></li>
+    <li><h3>Moderation</h3><p>Warnings, timeouts, kicks, bans, message clean-up and a log channel.</p></li>
+    <li><h3>Website</h3><p>Log in with Discord to see your levels, link VRChat, view leaderboards and status, and manage your data.</p></li>
+    <li><h3>Privacy</h3><p>Anyone can download or delete their own data, on Discord or on the website. Message text is never stored.</p></li>
+  </ul>
+</section>
+
+<section class="how" aria-labelledby="setup-h">
+  <h2 id="setup-h">Setting it up on a server</h2>
+  <ol class="steps">
+    <li>Invite MNH to your server, then drag its role above every role it should hand out.</li>
+    <li>Turn on welcomes with <code>/setup welcome</code>, and give everyone a role on join with <code>/autorole add</code>.</li>
+    <li>Make an emoji role panel with <code>/reactionrole panel</code> and <code>/reactionrole add</code>.</li>
+    <li>Choose a level-up channel and rewards with <code>/setup levels</code> and <code>/levels reward-add</code>.</li>
+    <li>Set the verified role and status alerts with <code>/setup vrchat</code>, and a mod log with <code>/setup logs</code>.</li>
+    <li>Check everything with <code>/setup show</code>.</li>
+  </ol>
+  <p class="small">Every command is explained on the <a href="https://github.com/Edx-X11/MNH/wiki/Commands">Commands page</a> of the wiki.</p>
+</section>
+
+<section class="how" id="host" aria-labelledby="host-h">
+  <h2 id="host-h">Host your own</h2>
+  <p class="small">You need a Linux server with Docker, a Discord application, and a domain name if you want the website.</p>
+  <pre><code>git clone https://github.com/Edx-X11/MNH.git &amp;&amp; cd MNH
+cp .env.example .env          # fill in your settings
+docker compose up -d --build
+docker compose run --rm mnh node scripts/deploy-commands.js</code></pre>
+  <p class="small">The full guide, including the Discord app, the optional VRChat account for linking, HTTPS, updates and backups,
+    is on the wiki: <a href="https://github.com/Edx-X11/MNH/wiki/Self-Hosting">Self-hosting</a>.</p>
+</section>
+</main>
+
+<footer class="foot">
+  <p>MNH is made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> in Glasgow. Part of <a href="https://etworks.xyz/">etworks.xyz</a>.</p>
+  <p class="links"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><a href="https://github.com/Edx-X11/MNH">Source code</a><a href="https://github.com/Edx-X11/MNH/issues">Report a problem</a><a href="mailto:matt@etworks.xyz">matt@etworks.xyz</a></p>
+</footer>
+</body>
+</html>
