@@ -32,6 +32,21 @@ export function bioHasCode(user, code) {
   return [user.bio, user.statusDescription, ...(user.bioLinks || [])].some((t) => norm(t).includes(want));
 }
 
+/** Profile fields that VRChat moved from /users/{id} to /profile/{id} in its 2026 profile update. */
+const PROFILE_FIELDS = ['bio', 'bioLinks', 'statusDescription', 'pronouns', 'profilePicOverride', 'userIcon'];
+
+/** A user with the fields from their /profile/{id} reply filled in (bio, bio links, ...). */
+export function withProfile(user, profile) {
+  if (!user || !profile || typeof profile !== 'object') return user;
+  const src = profile.profile && typeof profile.profile === 'object' ? profile.profile : profile;
+  const out = { ...user };
+  for (const k of PROFILE_FIELDS) {
+    const v = src[k];
+    if (Array.isArray(v) ? v.length : typeof v === 'string' && v) out[k] = v;
+  }
+  return out;
+}
+
 /** VRChat trust rank from the user's tags. */
 export function trustRank(tags = []) {
   if (tags.includes('system_trust_legend') || tags.includes('system_trust_veteran')) return 'Trusted User';
@@ -140,6 +155,22 @@ export class VRChat {
     return this.cached('u:' + id, 5 * 60 * 1000, () => this.get('/users/' + id));
   }
 
+  /** A user's public profile: bio, bio links, pronouns. VRChat no longer sends these with /users/{id}. */
+  getProfile(id, fresh = false) {
+    if (!USER_ID.test(id)) return Promise.resolve(null);
+    const load = () => this.get('/profile/' + id);
+    if (fresh) return load().then((p) => { this.cache.set('p:' + id, { at: Date.now(), value: p }); return p; });
+    return this.cached('p:' + id, 5 * 60 * 1000, load);
+  }
+
+  /** The user with their profile fields filled in. If the profile can't be read, the plain user. */
+  async getUserWithProfile(id, fresh = false) {
+    const u = await this.getUser(id, fresh);
+    if (!u) return null;
+    const p = await this.getProfile(id, fresh).catch(() => null);
+    return withProfile(u, p);
+  }
+
   /** Searches by display name; returns up to `n` matches. */
   async search(name, n = 5) {
     const list = await this.cached('s:' + name.toLowerCase(), 5 * 60 * 1000, () => this.get(`/users?search=${encodeURIComponent(name)}&n=${n}`));
@@ -206,7 +237,10 @@ export class Linking {
       this.store.q('DELETE FROM vrchat_pending WHERE user_id = ?').run(userId);
       throw new VRChatError('expired', 'That code expired after an hour. Run /vrchat link again for a new one.');
     }
-    const u = await this.vrchat.getUser(p.vrc_user_id, true);
+    // The bio lives on /profile/{id} since VRChat's 2026 profile update, so read both.
+    const u = this.vrchat.getUserWithProfile
+      ? await this.vrchat.getUserWithProfile(p.vrc_user_id, true)
+      : await this.vrchat.getUser(p.vrc_user_id, true);
     if (!u) throw new VRChatError('not-found', 'That VRChat account can\'t be found any more.');
     if (!bioHasCode(u, p.code)) throw new VRChatError('no-code', `I couldn't find **${p.code}** in your VRChat bio yet. Save it in your bio on vrchat.com/home (or in game), wait a few seconds, then press Verify again.`);
     const other = this.byVrc(u.id);

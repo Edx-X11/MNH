@@ -48,7 +48,7 @@ function playersText(ctx) {
 }
 
 async function profileEmbed(ctx, discordUser, link) {
-  const u = await ctx.vrchat.getUser(link.vrc_user_id).catch(() => null);
+  const u = await (ctx.vrchat.getUserWithProfile ? ctx.vrchat.getUserWithProfile(link.vrc_user_id) : ctx.vrchat.getUser(link.vrc_user_id)).catch(() => null);
   const e = embed(COLORS.vrchat).setAuthor({ name: discordUser.displayName || discordUser.username, iconURL: discordUser.displayAvatarURL() })
     .setTitle(u?.displayName || link.display_name).setURL(profileUrl(link.vrc_user_id))
     .setFooter({ text: 'Linked' }).setTimestamp(link.verified_at);
