@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseUserId, makeCode, bioHasCode, trustRank, VRChat, Linking, VRChatError } from '../src/services/vrchat.js';
+import { parseUserId, makeCode, bioHasCode, trustRank, withProfile, VRChat, Linking, VRChatError } from '../src/services/vrchat.js';
 import { totp } from '../src/core/totp.js';
 import { tempStore, fakeFetch } from './helpers.js';
 
@@ -106,5 +106,52 @@ test('linking codes expire after an hour', async () => {
     store.q('UPDATE vrchat_pending SET created_at = ?').run(Date.now() - 61 * 60 * 1000);
     await assert.rejects(L.verify('d1'), (e) => e.code === 'expired');
     await assert.rejects(L.verify('d1'), (e) => e.code === 'no-pending');
+  } finally { done(); }
+});
+
+test('profile fields from /profile fill in what /users leaves out', () => {
+  const u = { id: ID, displayName: 'Rose', statusDescription: '' };
+  assert.equal(withProfile(u, null), u);
+  const m = withProfile(u, { bio: 'hi MNH-AB2C-DEF3', bioLinks: ['https://x'], statusDescription: 'cozy' });
+  assert.equal(m.bio, 'hi MNH-AB2C-DEF3');
+  assert.deepEqual(m.bioLinks, ['https://x']);
+  assert.equal(m.statusDescription, 'cozy');
+  assert.equal(m.displayName, 'Rose');
+  assert.equal(withProfile(u, { profile: { bio: 'nested' } }).bio, 'nested');
+  assert.equal(withProfile({ ...u, bio: 'old' }, { bio: '' }).bio, 'old', 'an empty profile field does not wipe a value');
+});
+
+test('getUserWithProfile reads /users and /profile', async () => {
+  const { store, done } = tempStore();
+  try {
+    store.set('vrchat.cookie', 'auth=abc');
+    const f = fakeFetch((url) => {
+      if (url.endsWith('/users/' + ID)) return { body: { id: ID, displayName: 'Rose' } };
+      if (url.endsWith('/profile/' + ID)) return { body: { bio: 'MNH-AB2C-DEF3' } };
+      return { status: 404 };
+    });
+    const vr = new VRChat({ username: 'bot', password: 'pw', contact: 't' }, store, f);
+    vr.lastCall = -Infinity;
+    const u = await vr.getUserWithProfile(ID, true);
+    assert.equal(u.displayName, 'Rose');
+    assert.ok(bioHasCode(u, 'MNH-AB2C-DEF3'));
+    const noProfile = new VRChat({ username: 'bot', password: 'pw', contact: 't' }, store,
+      fakeFetch((url) => (url.endsWith('/users/' + ID) ? { body: { id: ID, displayName: 'Rose' } } : { status: 500 })));
+    noProfile.lastCall = -Infinity;
+    assert.equal((await noProfile.getUserWithProfile(ID, true)).displayName, 'Rose', 'a failed profile read still returns the user');
+  } finally { done(); }
+});
+
+test('linking verifies a code that is only in the /profile bio', async () => {
+  const { store, done } = tempStore();
+  try {
+    const users = [{ id: ID, displayName: 'Rose' }];
+    const profiles = { [ID]: { bio: '' } };
+    const vrc = { ...fakeVrc(users), getUserWithProfile: async (id) => withProfile(users.find((u) => u.id === id), profiles[id]) };
+    const L = new Linking(store, vrc);
+    const r = await L.start('d1', ID);
+    await assert.rejects(L.verify('d1'), (e) => e.code === 'no-code');
+    profiles[ID].bio = `hi ${r.code}`;
+    assert.equal((await L.verify('d1')).id, ID);
   } finally { done(); }
 });
