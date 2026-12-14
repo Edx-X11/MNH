@@ -58,6 +58,7 @@ On **My profile**: paste your VRChat profile link or name → **Link** → put t
 | Address | Gives |
 | --- | --- |
 | `/api/status.json` | The current VRChat status and the latest player numbers. Open to any website (CORS), cached for 60 seconds. |
+| `/robots.txt`, `/sitemap.xml` | For search engines: the public pages (Home, VRChat status, FAQ, Privacy, Terms) may be indexed; login pages, the dashboard and the JSON addresses may not. |
 | `/healthz` | `{ "ok": true, "discord": true, "guilds": 12 }`, for uptime monitors. |
 
 ## Security
@@ -65,4 +66,5 @@ On **My profile**: paste your VRChat profile link or name → **Link** → put t
 - No JavaScript at all: the pages are plain HTML and CSS, with a strict Content Security Policy.
 - Every form has an anti-forgery token, and cookies are `HttpOnly` and `SameSite=Lax` (and `Secure` on https).
 - The dashboard keeps the last 100 changes per server (who made them and what changed). They're in **Download my data**, deleted with **Delete my data**, and removed with the rest of a server's data when MNH leaves it.
+- Public pages have a description, a canonical address and link-preview tags. Every page that needs a login says `noindex`, so search engines leave it out.
 - Two cookies, both strictly necessary: `mnh_sid` (your login) and `mnh_state` (protects the login for 10 minutes). No tracking.

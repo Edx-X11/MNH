@@ -270,3 +270,35 @@ test('FAQ page, nav links, and the profile progress bars', async () => {
     noInlineStyles(me, '/me');
   });
 });
+
+test('search engines: public pages are described and listed, private ones are not', async () => {
+  await withDash(async ({ get }) => {
+    for (const p of ['/', '/status', '/faq', '/privacy', '/terms']) {
+      const html = await (await get(p, '')).text();
+      assert.match(html, /<meta name="description" content="[^"]{50,}">/, p);
+      assert.match(html, new RegExp(`<link rel="canonical" href="http://localhost${p === '/' ? '/' : p}">`), p);
+      assert.match(html, /<meta property="og:title"/, p);
+      assert.ok(!html.includes('noindex'), p);
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+      assert.equal(ld.author['@id'], 'https://maddie.etworks.xyz/#me', p);
+      assert.equal(ld.about['@id'], 'https://mnh.etworks.xyz/#app', p);
+    }
+    const faq = JSON.parse((await (await get('/faq', '')).text()).match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.ok(faq['@type'].includes('FAQPage'));
+    assert.ok(faq.mainEntity.length >= 10);
+    assert.equal(faq.mainEntity[0].name, 'What is MNH?');
+    assert.ok(faq.mainEntity.every((q) => q.acceptedAnswer.text.length > 20 && !/[*`[\]]/.test(q.acceptedAnswer.text)));
+    for (const p of ['/me', `/servers/${G1}`, '/servers', '/status?range=week', '/nope']) {
+      const r = await get(p);
+      if (r.status === 200 || r.status === 404) assert.match(await r.text(), /<meta name="robots" content="noindex">/, p);
+    }
+    assert.equal((await get('/healthz', '')).headers.get('x-robots-tag'), 'noindex');
+    const robots = await (await get('/robots.txt', '')).text();
+    assert.match(robots, /Disallow: \/servers/);
+    assert.match(robots, /Disallow: \/me/);
+    assert.match(robots, /Sitemap: http:\/\/localhost\/sitemap\.xml/);
+    const map = await (await get('/sitemap.xml', '')).text();
+    assert.match(map, /<loc>http:\/\/localhost\/faq<\/loc>/);
+    assert.ok(!map.includes('/servers') && !map.includes('/me'));
+  });
+});
