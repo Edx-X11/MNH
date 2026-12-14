@@ -57,7 +57,7 @@ Admin commands are hidden from people without the matching Discord permission. S
 
 ## Setting it up on a server
 
-1. Invite MNH (the website's **Add MNH to a server** button).
+1. Invite MNH (the website's **Add MNH to a server** button). If the website says **Run your own MNH** instead, that copy is private (`PUBLIC_INVITE=false`): host your own.
 2. Drag MNH's role **above** every role it should hand out.
 3. `/setup welcome channel:#welcome enabled:true` and `/setup welcome test:true` to see it.
 4. `/autorole add role:@Member`

@@ -4,7 +4,7 @@ This page takes a server from "just invited" to "fully set up" in about ten minu
 
 ## 1. Invite MNH
 
-Use the **Add MNH to a server** button on the bot's website (or `/invite` on it). The invite asks for the permissions listed on [[Permissions]]. You can untick some, but the features that need them will stop working.
+Use the **Add MNH to a server** button on the bot's website (or `/invite` on it). If the website says **Run your own MNH** instead, that copy of MNH is only for its owner's servers: follow [[Self-Hosting]] to run your own. The invite asks for the permissions listed on [[Permissions]]. You can untick some, but the features that need them will stop working.
 
 ## 2. Move MNH's role up
 

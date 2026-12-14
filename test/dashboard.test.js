@@ -305,7 +305,9 @@ test('search engines: public pages are described and listed, private ones are no
 
 test('invites: a public bot offers the invite, a private one offers the self-hosting guide', async () => {
   await withDash(async ({ get }) => {
-    assert.match(await (await get('/', '')).text(), />Add MNH to a server</);
+    const open = await (await get('/', '')).text();
+    assert.match(open, />Add MNH to a server</);
+    assert.ok(!open.includes('only for its owner'));
     assert.match((await get('/invite', '')).headers.get('location'), /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=111&/);
   });
   await withDash(async ({ get }) => {
@@ -314,5 +316,8 @@ test('invites: a public bot offers the invite, a private one offers the self-hos
     assert.match(home, /href="https:\/\/github.com\/Edx-X11\/MNH\/wiki\/Self-Hosting">Run your own MNH</);
     assert.equal((await get('/invite', '')).headers.get('location'), 'https://github.com/Edx-X11/MNH/wiki/Self-Hosting');
     assert.match(await (await get('/servers')).text(), /<a href="\/invite">Run your own MNH<\/a>/);
+    assert.match(home, /only for its owner's own servers/);
+    assert.match(home, /<a href="https:\/\/github.com\/Edx-X11\/MNH\/wiki\/Self-Hosting">run your own copy<\/a>/);
+    assert.match(await (await get('/servers')).text(), /only for its owner's own servers/);
   }, { publicInvite: false });
 });
