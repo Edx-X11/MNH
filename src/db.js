@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     enabled: true, channelId: null, message: 'GG {user}, you reached **level {level}**!',
     xpMin: 15, xpMax: 25, cooldownSec: 60, voiceXpPerMinute: 5, ignoredChannels: [], stackRewards: true,
   },
-  vrchat: { verifiedRoleId: null, statusChannelId: null },
+  vrchat: { verifiedRoleId: null, statusChannelId: null, groupId: null, groupName: null, instancesChannelId: null },
   music: { youtube: null, djRoleId: null },
 });
 

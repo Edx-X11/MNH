@@ -30,6 +30,21 @@ Alerts only cover changes, so nothing is posted while everything stays the same.
 
 Tip: give the channel a role ping with Discord's own **Follow** feature, or let people mute it. MNH itself never pings for alerts.
 
+## Your group's instances
+
+MNH can keep one live post listing your VRChat group's open instances: the world, how many people are in it, whether it's Group Public, Group+ or Group only, the region, and a link that opens VRChat straight into it.
+
+```
+/setup vrchat group:https://vrc.group/ABC.1234 instances:#instances
+/setup vrchat instances-off:true
+```
+
+- `group:` takes the group's link, its code (like `ABC.1234`) or its `grp_` ID. You can set both on the dashboard too (**VRChat**).
+- **MNH's VRChat account must be a member of the group.** VRChat only shows a group's instances to its members. Invite the bot's account to the group in VRChat; it doesn't need any role.
+- In a text channel MNH posts one message; in a **forum** channel it starts one post. Either way it's checked every 3 minutes and **edited only when something changes**, so it never spams. If the post is deleted, MNH makes a new one.
+- Only **group** instances show (Group Public, Group+ and Group). Public, friends and invite instances don't belong to the group, so they can't be listed.
+- MNH only reads the list. It never joins an instance or invites anyone.
+
 ## Players
 
 Every 5 minutes MNH records two numbers:

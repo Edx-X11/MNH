@@ -138,6 +138,7 @@ export class VRChat {
     if (res.status === 401) { await this.login(); res = await this.request(path); }
     if (res.status === 404) return null;
     if (res.status === 429) throw new VRChatError('rate', 'VRChat says the bot is asking too often. Try again in a minute.');
+    if (res.status === 403) throw new VRChatError('forbidden', 'VRChat says the bot\'s account isn\'t allowed to see that.');
     if (!res.ok) throw new VRChatError('api', `VRChat answered ${res.status}.`);
     return res.json();
   }
@@ -178,6 +179,19 @@ export class VRChat {
   async search(name, n = 5) {
     const list = await this.cached('s:' + name.toLowerCase(), 5 * 60 * 1000, () => this.get(`/users?search=${encodeURIComponent(name)}&n=${n}`));
     return Array.isArray(list) ? list : [];
+  }
+
+  /** A group, from a grp_ ID or its short code (RBI.1836). Null if VRChat doesn't know it. */
+  async findGroup(ref) {
+    if (!ref) return null;
+    if (ref.id) return this.cached('g:' + ref.id, 10 * 60 * 1000, () => this.get('/groups/' + ref.id));
+    const list = await this.get(`/groups?query=${encodeURIComponent(ref.shortCode)}&n=100`);
+    return (Array.isArray(list) ? list : []).find((g) => String(g.shortCode).toUpperCase() === ref.shortCode && String(g.discriminator) === ref.discriminator) || null;
+  }
+
+  /** A group's open instances. The bot's VRChat account must be a member, or VRChat answers 403. */
+  groupInstances(groupId) {
+    return this.cached('gi:' + groupId, 60 * 1000, () => this.get(`/groups/${groupId}/instances`)).then((l) => (Array.isArray(l) ? l : []));
   }
 
   /** People online in VRChat right now (null if VRChat doesn't say). */

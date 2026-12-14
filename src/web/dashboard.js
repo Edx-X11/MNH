@@ -3,6 +3,7 @@
 import { esc, page } from './render.js';
 import { fillTemplate, ordinal } from '../core/template.js';
 import { youtubeAllowed } from '../services/music/sources.js';
+import { parseGroupRef } from '../services/groupinstances.js';
 
 // Discord permission bits (the website doesn't load discord.js)
 export const PERM = {
@@ -21,6 +22,14 @@ const TARGETS = { humans: 'People', bots: 'Bots', all: 'Everyone' };
 /** Can this channel take MNH's messages? */
 export function canPost(guild, channel) {
   if (!channel || channel.guild?.id !== guild.id || !TEXT_TYPES.has(channel.type)) return false;
+  const p = channel.permissionsFor?.(guild.members.me);
+  return Boolean(p?.has(PERM.ViewChannel) && p.has(PERM.SendMessages) && p.has(PERM.EmbedLinks));
+}
+
+/** A text channel MNH can post in, or a forum where it can start a post. */
+export function canPostOrForum(guild, channel) {
+  if (channel?.type !== 15) return canPost(guild, channel);
+  if (channel.guild?.id !== guild.id) return false;
   const p = channel.permissionsFor?.(guild.members.me);
   return Boolean(p?.has(PERM.ViewChannel) && p.has(PERM.SendMessages) && p.has(PERM.EmbedLinks));
 }
@@ -114,7 +123,7 @@ ${invite.open === false ? `<div class="card notice"><p>This copy of MNH is only 
       ['welcome', 'Welcome', st.welcome.enabled ? 'On' : 'Off', st.welcome.enabled ? `Posts in ${ch(st.welcome.channelId)}.` : 'No welcome message.', `Goodbye messages are ${st.goodbye.enabled ? 'on' : 'off'}.`],
       ['roles', 'Auto roles', String(auto), auto ? `${auto} role${auto === 1 ? '' : 's'} given on join.` : 'No roles given on join.', ''],
       ['levels', 'Levels', st.levels.enabled ? 'On' : 'Off', st.levels.channelId === 'off' ? 'Level-ups aren\'t posted.' : `Level-ups in ${st.levels.channelId ? ch(st.levels.channelId) : 'the channel they happen in'}.`, `${rewards} level reward${rewards === 1 ? '' : 's'}.`],
-      ['vrchat', 'VRChat', st.vrchat.verifiedRoleId ? 'On' : 'Off', st.vrchat.verifiedRoleId ? `Linked members get ${roleName(g, st.vrchat.verifiedRoleId) || 'a deleted role'}.` : 'No role for linked members.', st.vrchat.statusChannelId ? `Outages post in ${ch(st.vrchat.statusChannelId)}.` : 'No status alerts.'],
+      ['vrchat', 'VRChat', st.vrchat.verifiedRoleId ? 'On' : 'Off', st.vrchat.verifiedRoleId ? `Linked members get ${roleName(g, st.vrchat.verifiedRoleId) || 'a deleted role'}.` : 'No role for linked members.', (st.vrchat.statusChannelId ? `Outages post in ${ch(st.vrchat.statusChannelId)}.` : 'No status alerts.') + (st.vrchat.groupId && st.vrchat.instancesChannelId ? ` Live instances of ${st.vrchat.groupName || 'the group'} in ${ch(st.vrchat.instancesChannelId)}.` : '')],
       ['logs', 'Logs', st.logs.channelId ? 'On' : 'Off', st.logs.channelId ? `Posts in ${ch(st.logs.channelId)}.` : 'Nothing is logged.', ''],
       ['music', 'Music', 'On', st.music.djRoleId ? `DJ role: ${roleName(g, st.music.djRoleId) || 'deleted role'}.` : 'Anyone can control music.', `YouTube is ${youtubeAllowed(ctx.cfg.music.youtube, st.music.youtube) ? 'on' : 'off'}.`],
       ['panels', 'Role panels', String(panels), `${panels} reaction-role message${panels === 1 ? '' : 's'}.`, ''],
@@ -210,9 +219,15 @@ ${select('role', 'Role', roleOptions(g, null, [['', 'Choose a role']]), '')}<but
 
   function vrchatPage(s, g, opts) {
     const v = store.settings(g.id).vrchat;
+    const places = [...g.channels.cache.values()].filter((c) => canPostOrForum(g, c)).sort(byPosition).map((c) => [c.id, (c.type === 15 ? '💬 ' : '#') + c.name]);
+    if (v.instancesChannelId && !places.some(([id]) => id === v.instancesChannelId)) places.unshift([v.instancesChannelId, `${chanName(g, v.instancesChannelId) || 'deleted channel'} (MNH can't post there)`]);
     return frame(s, g, 'vrchat', 'VRChat', `<form method="post" class="card">${csrf(s)}
 ${select('role', 'Role for members who link VRChat', roleOptions(g, v.verifiedRoleId, [['', 'No role']]), v.verifiedRoleId || '')}
 ${select('alerts', 'Post VRChat outages and fixes in', channelOptions(g, v.statusChannelId, [['', 'Nowhere (alerts off)']]), v.statusChannelId || '')}
+<h2>Live group instances</h2><p>A post that lists your VRChat group's open instances, with how many people are in each and a link to join. Checked every 3 minutes, and only edited when something changes.</p>
+<label class="field">Your VRChat group<input name="group" maxlength="120" value="${esc(v.groupId ? `https://vrchat.com/home/group/${v.groupId}` : '')}" placeholder="https://vrc.group/ABC.1234"><span class="hint">Its link, its code (like RBI.1836) or its grp_ ID.${v.groupName ? ` Now: ${esc(v.groupName)}.` : ''} MNH's VRChat account must be a member of the group.</span></label>
+${select('instances', 'Keep the live list in', [['', 'Nowhere (off)'], ...places], v.instancesChannelId || '')}
+<p class="hint">In a forum channel, MNH starts one post and keeps it up to date.</p>
 <button>Save VRChat</button></form>${ctx.vrchat.configured ? '' : '<div class="card notice"><p>Linking is off on this copy of MNH: the bot owner hasn\'t given it a VRChat account. Status alerts still work.</p></div>'}`, opts);
   }
 
@@ -321,8 +336,29 @@ ${yt}<button>Save music</button></form>`, opts);
     if (action === 'vrchat') {
       const role = form.role ? needRole(g, form.role) : null;
       const alerts = needChannel(g, form.alerts, 'status alert');
-      store.updateSettings(g.id, 'vrchat', { verifiedRoleId: role?.id || null, statusChannelId: alerts });
-      return `VRChat role ${role ? role.name : 'off'}, alerts ${alerts ? chanName(g, alerts) : 'off'}`;
+      const patch = { verifiedRoleId: role?.id || null, statusChannelId: alerts };
+      if (form.instances) {
+        const c = g.channels.cache.get(form.instances);
+        if (!canPostOrForum(g, c)) throw new Problem('MNH can\'t post in that channel: give it View Channel, Send Messages and Embed Links there, or pick another.');
+        patch.instancesChannelId = c.id;
+      } else patch.instancesChannelId = null;
+      const text = String(form.group || '').trim();
+      const now = store.settings(g.id).vrchat;
+      if (!text) { patch.groupId = null; patch.groupName = null; } else {
+        const ref = parseGroupRef(text);
+        if (!ref) throw new Problem('That isn\'t a VRChat group link, code (like RBI.1836) or grp_ ID.');
+        if (ref.id !== now.groupId) {
+          if (!ctx.vrchat.configured || !ctx.vrchat.findGroup) throw new Problem('VRChat isn\'t set up on this copy of MNH, so it can\'t read group instances.');
+          let found;
+          try { found = await ctx.vrchat.findGroup(ref); } catch (e) { throw new Problem(e.message || 'VRChat didn\'t answer. Try again in a minute.'); }
+          if (!found?.id) throw new Problem('VRChat doesn\'t know that group. Check the link or code.');
+          patch.groupId = found.id; patch.groupName = String(found.name || '').slice(0, 80) || null;
+        }
+      }
+      if (patch.instancesChannelId && !(patch.groupId ?? now.groupId)) throw new Problem('Add your VRChat group too, so MNH knows whose instances to list.');
+      store.updateSettings(g.id, 'vrchat', patch);
+      const v = store.settings(g.id).vrchat;
+      return `VRChat role ${role ? role.name : 'off'}, alerts ${alerts ? chanName(g, alerts) : 'off'}, live instances ${v.instancesChannelId ? `for ${v.groupName || 'the group'} in ${chanName(g, v.instancesChannelId)}` : 'off'}`;
     }
     if (action === 'logs') {
       const id = needChannel(g, form.channel, 'log');

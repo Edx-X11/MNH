@@ -13,6 +13,7 @@ import { fetchStatus, diffStatus, componentIcon, humanStatus } from '../services
 import { steamPlayers } from '../services/players.js';
 import { nowPlayingMessage } from './commands/music.js';
 import { statusEmbed } from './commands/vrchat.js';
+import { updateInstancePost, forgetInstancePost } from './instances.js';
 
 const log = logger('bot');
 
@@ -138,7 +139,7 @@ export function createBot(ctx) {
     }
   });
 
-  client.on(Events.GuildDelete, (g) => { ctx.store.forgetGuild(g.id); log.info(`Left server ${g.id}; its data was removed.`); });
+  client.on(Events.GuildDelete, (g) => { ctx.store.forgetGuild(g.id); forgetInstancePost(ctx.store, g.id); log.info(`Left server ${g.id}; its data was removed.`); });
   return client;
 }
 
@@ -195,6 +196,14 @@ function startJobs(ctx) {
       if (ch?.isTextBased()) await ch.send({ embeds: [e] }).catch(() => {});
     }
   }, 3000);
+
+  // VRChat group instances: one live post per server that asked for it
+  const instancePayload = (t) => ({ embeds: [embed(COLORS.accent).setTitle(t.title).setDescription(t.description).setFooter({ text: t.footer }).setTimestamp()] });
+  every(180000, async () => {
+    for (const guild of ctx.client.guilds.cache.values()) {
+      await updateInstancePost(ctx, guild, instancePayload).catch((e) => log.warn(`Group instances for ${guild.id}`, e.message || e));
+    }
+  }, 20000);
 
   // Player numbers every 5 minutes
   every(300000, async () => {

@@ -116,7 +116,7 @@ All need **Manage Server**. Every option is optional: only the ones you give are
 | `/setup goodbye` | `[enabled] [channel] [message]` |
 | `/setup logs` | `[channel]` (empty turns logs off) |
 | `/setup levels` | `[enabled] [announce] [quiet] [message] [voice-xp] [cooldown] [keep-all-rewards] [ignore]` |
-| `/setup vrchat` | `[verified-role] [status-alerts] [alerts-off]` |
+| `/setup vrchat` | `[verified-role] [status-alerts] [alerts-off] [group] [instances] [instances-off]` |
 | `/setup music` | `[youtube] [dj-role]` |
 | `/setup show` | Shows everything. |
 

@@ -26,7 +26,7 @@ MNH comes with a small website, themed with E_DX Rose. It runs in the same progr
 | Auto roles | Add roles given on join (for people, bots or everyone) and remove them. |
 | Levels | Turn XP on or off, pick where level-ups go (or nowhere), edit the level-up message, the message cooldown, voice XP and whether members keep every reward role, and add or remove level rewards. |
 | Members | Everyone with XP, 25 per page, with their level, XP and whether they've linked VRChat. Search by the start of a name, and set someone's XP. |
-| VRChat | The role for linked members and the channel for VRChat status alerts. |
+| VRChat | The role for linked members, the channel for VRChat status alerts, and the live list of your VRChat group's instances (the group and where to keep the list). |
 | Logs | The log channel. |
 | Music | The DJ role, and YouTube if the bot owner allows it. |
 | Role panels | Every reaction-role message, with its emojis and roles. Make or change them with `/reactionrole add`. |
