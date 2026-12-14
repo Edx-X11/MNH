@@ -43,12 +43,42 @@ async function readForm(req, limit = 4096) {
   return Object.fromEntries(new URLSearchParams(body));
 }
 
+/** The FAQ's questions (## headings) and answers, as schema.org Question items for search results. */
+export function faqEntities(md) {
+  const out = [];
+  for (const block of md.split(/^## /m).slice(1)) {
+    const [q, ...rest] = block.split('\n');
+    const text = rest.join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '').replace(/^\s*-\s+/gm, '').replace(/\s+/g, ' ').trim();
+    if (q.trim() && text) out.push({ '@type': 'Question', name: q.trim(), acceptedAnswer: { '@type': 'Answer', text } });
+  }
+  return out;
+}
+
 export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
   const { cfg, store } = ctx;
   const secret = cfg.web.sessionSecret;
   const secure = cfg.web.publicUrl.startsWith('https://');
   const redirectUri = `${cfg.web.publicUrl}/auth/callback`;
   const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${cfg.discord.clientId}&scope=bot+applications.commands&permissions=${INVITE_PERMISSIONS}`;
+
+  // pages search engines may index, and how they connect to the rest of etworks.xyz
+  const PUBLIC_PAGES = {
+    '/': 'MNH\'s website: link your VRChat account, see your levels, manage your server\'s MNH settings, and follow VRChat\'s status and player numbers.',
+    '/status': 'VRChat\'s live status from status.vrchat.com, with incidents, maintenance and player counts on Steam and VRChat for 24 hours or 7 days.',
+    '/faq': 'Answers about MNH, the Discord bot for VRChat communities: linking VRChat, levels, the server dashboard, role panels, music and your data.',
+    '/privacy': 'What MNH, the Discord bot for VRChat communities, stores about you, why, for how long, and how to download or delete it.',
+    '/terms': 'The terms for using MNH, the Discord bot and website for VRChat communities.',
+  };
+  const ME = { '@type': 'Person', '@id': 'https://maddie.etworks.xyz/#me', name: 'Maddie/Matta (E_DX)', url: 'https://maddie.etworks.xyz/' };
+  const APP = { '@id': 'https://mnh.etworks.xyz/#app' };
+  // E_DX's own copy publishes the same policies on mnh.etworks.xyz: point search engines there, so there's one copy of each
+  const official = cfg.web.publicUrl.replace(/\/$/, '') === 'https://dash.mnh.etworks.xyz';
+  const ELSEWHERE = official ? { '/privacy': 'https://mnh.etworks.xyz/privacy.html', '/terms': 'https://mnh.etworks.xyz/terms.html' } : {};
+  const seo = (path, jsonld) => ({ base: cfg.web.publicUrl, path, description: PUBLIC_PAGES[path], jsonld, canonical: ELSEWHERE[path] });
+  const webPage = (path, name, extra = {}) => ({
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${cfg.web.publicUrl}${path}#page`, url: cfg.web.publicUrl + path, name, description: PUBLIC_PAGES[path],
+    inLanguage: 'en-GB', isPartOf: { '@type': 'WebSite', '@id': `${cfg.web.publicUrl}/#site`, name: 'MNH', url: cfg.web.publicUrl + '/', publisher: ME }, about: APP, author: ME, ...extra,
+  });
 
   const cookie = (name, value, maxAge) => `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
 
@@ -109,7 +139,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
 
   function home(s) {
     const n = ctx.client?.guilds.cache.size ?? 0;
-    return page({ title: 'Home', active: '/', user: view(s), body: `<h1>MNH</h1><p>A Discord bot for VRChat communities, <em>competing in the multiverse</em>: link your VRChat account, earn levels, get roles with a click, follow VRChat's status and play music together.</p>
+    return page({ title: 'Home', active: '/', user: view(s), seo: seo('/', webPage('/', 'MNH')), body: `<h1>MNH</h1><p>A Discord bot for VRChat communities, <em>competing in the multiverse</em>: link your VRChat account, earn levels, get roles with a click, follow VRChat's status and play music together.</p>
 <p><a class="button" href="${esc(inviteUrl)}">Add MNH to a server</a> ${s ? '<a class="button" href="/me">My profile</a> <a class="button" href="/servers">Manage a server</a>' : '<a class="button" href="/login">Log in with Discord</a>'}</p>
 <div class="grid2"><div class="card"><h3>🔗 VRChat linking</h3><p>Prove which VRChat account is yours with a code in your bio. Servers can give linked members a role.</p></div>
 <div class="card"><h3>⭐ Levels</h3><p>XP for chatting and hanging out in voice, rank cards, leaderboards and level-up roles.</p></div>
@@ -161,7 +191,9 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
 
   function doc(file, title, s) {
     const md = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    return page({ title, active: '/' + title.toLowerCase(), user: view(s), body: `<div class="card">${markdown(md)}</div>` });
+    const where = '/' + title.toLowerCase();
+    const ld = where === '/faq' ? webPage(where, title, { '@type': ['WebPage', 'FAQPage'], mainEntity: faqEntities(md) }) : webPage(where, title);
+    return page({ title, active: where, user: view(s), seo: seo(where, ld), body: `<div class="card">${markdown(md)}</div>` });
   }
 
   async function afterVerify(userId) {
@@ -192,9 +224,17 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
       return fs.createReadStream(file).pipe(res);
     }
-    if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, discord: ctx.client?.isReady() ?? false, guilds: ctx.client?.guilds.cache.size ?? 0 })); }
+    if (req.method === 'GET' && p === '/robots.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+      return res.end(['User-agent: *', 'Allow: /', ...['/me', '/servers', '/leaderboard/', '/login', '/auth/', '/logout', '/theme', '/invite', '/api/', '/healthz'].map((d) => `Disallow: ${d}`), '', `Sitemap: ${cfg.web.publicUrl}/sitemap.xml`, ''].join('\n'));
+    }
+    if (req.method === 'GET' && p === '/sitemap.xml') {
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+      return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(PUBLIC_PAGES).filter((u) => !ELSEWHERE[u]).map((u) => `  <url><loc>${esc(cfg.web.publicUrl + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
+    }
+    if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'application/json', 'X-Robots-Tag': 'noindex' }); return res.end(JSON.stringify({ ok: true, discord: ctx.client?.isReady() ?? false, guilds: ctx.client?.guilds.cache.size ?? 0 })); }
     if (p === '/api/status.json') {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60' });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex' });
       return res.end(JSON.stringify({ status: ctx.status.current, players: ctx.players.latest() }));
     }
 
@@ -210,7 +250,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
     if (req.method === 'GET') {
       if (p === '/') return send(res, 200, home(s));
       if (p === '/faq') return send(res, 200, doc('faq.md', 'FAQ', s));
-      if (p === '/status') return send(res, 200, page({ title: 'VRChat status', active: '/status', user: view(s), body: `<h1>VRChat status</h1>${statusBlock()}<h2>Players</h2>${playersBlock(url.searchParams.get('range'))}` }));
+      if (p === '/status') return send(res, 200, page({ title: 'VRChat status', active: '/status', user: view(s), seo: url.searchParams.has('range') ? null : seo('/status', webPage('/status', 'VRChat status')), body: `<h1>VRChat status</h1>${statusBlock()}<h2>Players</h2>${playersBlock(url.searchParams.get('range'))}` }));
       if (p === '/privacy') return send(res, 200, doc('privacy-policy.md', 'Privacy', s));
       if (p === '/terms') return send(res, 200, doc('terms-of-service.md', 'Terms', s));
       if (p === '/invite') return redirect(res, inviteUrl);
@@ -249,7 +289,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
       if (!s && (p === '/me' || p === '/me/export' || p.startsWith('/leaderboard/'))) return redirect(res, '/login');
       if (p === '/me') return send(res, 200, await me(s));
       if (p === '/me/export') {
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="mnh-my-data.json"', 'Cache-Control': 'no-store' });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="mnh-my-data.json"', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
         return res.end(JSON.stringify({ discordUserId: s.userId, exportedAt: new Date().toISOString(), ...store.exportUser(s.userId) }, null, 2));
       }
       const lb = p.match(/^\/leaderboard\/(\d{15,22})$/);
