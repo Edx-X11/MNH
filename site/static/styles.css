@@ -80,6 +80,7 @@ figcaption { margin-top: 0.5rem; color: var(--fog); font-size: 0.9rem; }
 .foot p { margin: 0 0 0.4rem; }
 .foot .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
 .foot a { color: var(--dim); }
+.foot .copy { margin-top: 0.8rem; font-size: 0.85rem; }
 
 @media (max-width: 52rem) { .hero, .ways, .cols { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
