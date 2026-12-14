@@ -6,7 +6,9 @@ A Discord bot and website for VRChat communities. It links Discord members to th
 
 ## How do I add MNH to my server?
 
-Use **Add MNH to a server** on the home page. You need Manage Server in that server.
+If the home page has **Add MNH to a server**, use that. You need Manage Server in that server.
+
+If it says **Run your own MNH** instead, this copy of MNH is only for its owner's servers. MNH is free software, so you can run your own copy: the [self-hosting guide](https://github.com/Edx-X11/MNH/wiki/Self-Hosting) walks you through it.
 
 ## How do I link my VRChat account?
 

@@ -38,6 +38,7 @@ export function readConfig(env = process.env) {
       host: env.WEB_HOST || '0.0.0.0',
       publicUrl: (env.PUBLIC_URL || 'http://localhost:8080').replace(/\/+$/, ''),
       sessionSecret: env.SESSION_SECRET || '',
+      publicInvite: bool(env.PUBLIC_INVITE, true),
     },
     vrchat: {
       username: env.VRCHAT_USERNAME || '',

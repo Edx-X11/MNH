@@ -50,9 +50,9 @@ function fakeGuild(id, name, { managers = [], members = [] } = {}) {
   return g;
 }
 
-async function withDash(fn, { youtube = false } = {}) {
+async function withDash(fn, { youtube = false, publicInvite = true } = {}) {
   const { store, done } = tempStore();
-  const env = { DISCORD_CLIENT_ID: '111', DISCORD_CLIENT_SECRET: 'cs', SESSION_SECRET: SECRET, PUBLIC_URL: 'http://localhost', MUSIC_YOUTUBE: youtube ? 'true' : 'false' };
+  const env = { DISCORD_CLIENT_ID: '111', DISCORD_CLIENT_SECRET: 'cs', SESSION_SECRET: SECRET, PUBLIC_URL: 'http://localhost', MUSIC_YOUTUBE: youtube ? 'true' : 'false', PUBLIC_INVITE: String(publicInvite) };
   const vrchat = { configured: true, health: () => ({ configured: true, loggedIn: true, waiting: false }), getUser: async () => null, search: async () => [] };
   const guilds = new Map([
     [G1, fakeGuild(G1, 'RBIndustries <b>&', { managers: [ME], members: ['333333333333333333'] })],
@@ -301,4 +301,18 @@ test('search engines: public pages are described and listed, private ones are no
     assert.match(map, /<loc>http:\/\/localhost\/faq<\/loc>/);
     assert.ok(!map.includes('/servers') && !map.includes('/me'));
   });
+});
+
+test('invites: a public bot offers the invite, a private one offers the self-hosting guide', async () => {
+  await withDash(async ({ get }) => {
+    assert.match(await (await get('/', '')).text(), />Add MNH to a server</);
+    assert.match((await get('/invite', '')).headers.get('location'), /^https:\/\/discord\.com\/oauth2\/authorize\?client_id=111&/);
+  });
+  await withDash(async ({ get }) => {
+    const home = await (await get('/', '')).text();
+    assert.ok(!home.includes('Add MNH to a server'));
+    assert.match(home, /href="https:\/\/github.com\/Edx-X11\/MNH\/wiki\/Self-Hosting">Run your own MNH</);
+    assert.equal((await get('/invite', '')).headers.get('location'), 'https://github.com/Edx-X11/MNH/wiki/Self-Hosting');
+    assert.match(await (await get('/servers')).text(), /<a href="\/invite">Run your own MNH<\/a>/);
+  }, { publicInvite: false });
 });

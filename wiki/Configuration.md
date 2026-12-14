@@ -22,6 +22,7 @@ Values like `true` can also be written `1`, `yes` or `on`.
 | `WEB_ENABLED` | `true` | `false` runs the bot without the website (then the client secret and session secret aren't needed). |
 | `WEB_PORT` | `8080` | Port to listen on. |
 | `WEB_HOST` | `0.0.0.0` | Address to listen on. In Docker, leave it: compose only publishes it on 127.0.0.1. |
+| `PUBLIC_INVITE` | `true` | Whether the website offers **Add MNH to a server**. Set it to `false` when **Public Bot** is off in the Developer Portal (only you can add the bot): the website then offers **Run your own MNH**, linking to [[Self-Hosting]], and `/invite` goes there too. |
 | `PUBLIC_URL` | `http://localhost:8080` | The address people use, without a trailing `/`. Used for the login redirect, links in embeds, and the `Secure` cookie flag when it starts with `https://`. |
 | `SESSION_SECRET` | | **Required with the website.** At least 32 random characters (`openssl rand -hex 32`). Changing it logs everyone out. |
 
