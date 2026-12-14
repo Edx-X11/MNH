@@ -14,6 +14,8 @@ import { steamPlayers } from '../services/players.js';
 import { nowPlayingMessage } from './commands/music.js';
 import { statusEmbed } from './commands/vrchat.js';
 import { updateInstancePost, forgetInstancePost } from './instances.js';
+import { runBirthdays } from './birthdayjob.js';
+import { finishGiveaway } from './commands/community.js';
 
 const log = logger('bot');
 
@@ -204,6 +206,17 @@ function startJobs(ctx) {
       await updateInstancePost(ctx, guild, instancePayload).catch((e) => log.warn(`Group instances for ${guild.id}`, e.message || e));
     }
   }, 20000);
+
+  // Birthdays: role on for the day, one wish, role off the next day
+  const wish = (ch, text, m) => ch.send({ content: `${m}`, embeds: [embed(COLORS.welcome).setDescription(text).setThumbnail(m.displayAvatarURL({ size: 256 }))], allowedMentions: { users: [m.id] } });
+  every(600000, async () => {
+    for (const guild of ctx.client.guilds.cache.values()) await runBirthdays(ctx, guild, { post: wish }).catch((e) => log.warn(`Birthdays for ${guild.id}`, e.message || e));
+  }, 30000);
+
+  // Giveaways that have reached their end time
+  every(30000, async () => {
+    for (const g of ctx.giveaways.due()) await finishGiveaway(ctx, g.id).catch((e) => log.warn(`Giveaway ${g.id}`, e.message || e));
+  }, 15000);
 
   // Player numbers every 5 minutes
   every(300000, async () => {

@@ -7,8 +7,9 @@ const GROUPS = [
   ['🌐 VRChat', '`/vrchat link` `/vrchat verify` `/vrchat profile` `/vrchat status` `/vrchat players` `/vrchat unlink`'],
   ['🎵 Music', '`/play` `/radio` `/queue` `/nowplaying` `/skip` `/pause` `/resume` `/stop` `/volume` `/loop` `/shuffle` `/remove` `/leave`'],
   ['🎭 Roles', '`/reactionrole` (click-an-emoji roles) · `/autorole` (roles on join)'],
+  ['🎉 Community', '`/birthday set` `/birthday upcoming` · `/ticket open` · admins: `/giveaway`'],
   ['🛡️ Moderation', '`/warn` `/warnings` `/clearwarns` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/purge` `/slowmode`'],
-  ['🔧 Setup', '`/setup welcome` `/setup goodbye` `/setup logs` `/setup levels` `/setup vrchat` `/setup music` `/setup show`'],
+  ['🔧 Setup', '`/setup welcome` `/setup goodbye` `/setup logs` `/setup levels` `/setup vrchat` `/setup music` `/setup birthdays` `/setup tickets` `/setup show`'],
   ['🧰 Utility', '`/serverinfo` `/userinfo` `/avatar` `/remind` `/privacy` `/ping` `/about`'],
 ];
 

@@ -172,7 +172,7 @@ ${cfg.web.publicInvite ? '' : `<div class="card notice"><p>This copy of MNH is o
     return page({ title: 'My profile', active: '/me', user: view(s), body: `<h1>Hi ${esc(s.name)}</h1>${vr}
 <div class="card"><h3>Your levels</h3>${rows.length ? `<table><tr><th>Server</th><th class="num">Level</th><th>Progress</th><th class="num">Rank</th></tr>${rows.join('')}</table>` : '<p class="muted">You aren\'t in any server with MNH yet (or log in again to refresh your server list).</p>'}</div>
 <div class="card"><h3>Your data</h3><p><a class="button" href="/me/export">Download my data</a></p>
-<form method="post" action="/me/delete"><input type="hidden" name="csrf" value="${esc(s.csrf)}"><p>Delete your levels everywhere, your VRChat link, reminders and this login. Moderation warnings stay with the servers that gave them.</p><label><input type="checkbox" name="sure" value="yes" required> I understand this can't be undone</label> <button class="danger">Delete my data</button></form></div>` });
+<form method="post" action="/me/delete"><input type="hidden" name="csrf" value="${esc(s.csrf)}"><p>Delete your levels everywhere, your VRChat link, your birthday, giveaway entries, reminders and this login. Moderation warnings stay with the servers that gave them.</p><label><input type="checkbox" name="sure" value="yes" required> I understand this can't be undone</label> <button class="danger">Delete my data</button></form></div>` });
   }
 
   async function leaderboard(s, guildId, pageNo) {

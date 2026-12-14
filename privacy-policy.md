@@ -27,6 +27,9 @@ What the bot itself stores, feature by feature:
 | Moderation | Warnings given to you in a server: the reason, who gave it and when. | Until a moderator removes them or MNH leaves the server. They are kept when you delete your own data, because server moderators may need them (legitimate interests). |
 | Reminders | The text and time of reminders you set. | Until they are sent. |
 | Website login | A session with your Discord name, avatar link and the IDs of servers you share with MNH. Your Discord access token is not kept. | 14 days, or until you log out. |
+| Birthdays | If you set one: the day and month only, never the year. While it's your birthday, which servers have given you the birthday role that day. | Until you remove it (`/birthday remove`) or delete your data. The birthday-role record goes the next day. |
+| Tickets | For each ticket: the server, the ticket channel, who opened and closed it, and when. **The messages in a ticket are not stored by MNH**; the channel is deleted when the ticket is closed. | Until MNH leaves the server. |
+| Giveaways | For each giveaway: the prize, host, channel, end time and winners, and the user IDs of people who entered. | Until MNH leaves the server. Your entries go when you delete your data. |
 | Server settings | Channel and role IDs that admins choose in `/setup`. | Until MNH leaves the server. |
 | Message logs (optional) | If a server turns on message logs, deleted or edited messages are posted to that server's log channel. MNH does not keep a copy. | Not stored by MNH. |
 

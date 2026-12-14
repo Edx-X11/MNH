@@ -14,6 +14,7 @@
 - [[Music]]
 - [[Moderation and logs|Moderation-and-Logs]]
 - [[Utility]]
+- [[Birthdays, tickets and giveaways|Birthdays-Tickets-and-Giveaways]]
 - [[Website]]
 
 **Your data**

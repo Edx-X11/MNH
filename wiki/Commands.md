@@ -106,6 +106,25 @@ See [[Utility]].
 | `/privacy export` | | Sends you a file of everything MNH stores about you. *Private.* |
 | `/privacy delete` | | Deletes your levels, VRChat link and reminders (asks first). *Private.* |
 
+## Birthdays, tickets and giveaways
+
+See [[Birthdays, tickets and giveaways|Birthdays-Tickets-and-Giveaways]].
+
+| Command | Options | What it does | Who |
+| --- | --- | --- | --- |
+| `/birthday set` | `<day> <month>` | Saves your birthday (no year). *Private.* | Everyone |
+| `/birthday remove` | | Forgets it. *Private.* | Everyone |
+| `/birthday show` | `[user]` | Shows a birthday. *Private.* | Everyone |
+| `/birthday upcoming` | | The next 10 birthdays in this server. *Private.* | Everyone |
+| `/ticket open` | | Opens a private ticket channel with staff (same as the button). | Everyone |
+| `/ticket close` | | Closes the ticket you're in; the channel is deleted 10 seconds later. | Its opener, staff |
+| `/ticket add` | `<user>` | Lets someone else into this ticket. | Staff |
+| `/ticket panel` | | Posts the **Open a ticket** button here. | Staff |
+| `/giveaway start` | `<prize> <duration> [winners] [channel]` | Starts a giveaway with an **Enter** button. | Manage Server |
+| `/giveaway end` | `<message>` | Ends it now and draws the winners. | Manage Server |
+| `/giveaway reroll` | `<message> [winners]` | Picks new winners from people who entered and haven't won. | Manage Server |
+| `/giveaway list` | | Giveaways still running here. *Private.* | Manage Server |
+
 ## Setup
 
 All need **Manage Server**. Every option is optional: only the ones you give are changed. See the feature pages for details.
@@ -118,6 +137,8 @@ All need **Manage Server**. Every option is optional: only the ones you give are
 | `/setup levels` | `[enabled] [announce] [quiet] [message] [voice-xp] [cooldown] [keep-all-rewards] [ignore]` |
 | `/setup vrchat` | `[verified-role] [status-alerts] [alerts-off] [group] [instances] [instances-off]` |
 | `/setup music` | `[youtube] [dj-role]` |
+| `/setup birthdays` | `[enabled] [channel] [role] [timezone] [message]`. Makes a 🎂 Birthday role if you don't pick one. |
+| `/setup tickets` | `[staff-role] [panel-channel]`. Makes the private 🎫 Tickets category if there isn't one, and posts the **Open a ticket** button. |
 | `/setup show` | Shows everything. |
 
 ## Times and durations

@@ -13,6 +13,10 @@ MNH keeps only what its features need. The full legal text is the [privacy polic
 | Reminders | You use `/remind` | They're sent |
 | Warnings (reason, who gave it, when) | A moderator warns you | A moderator removes them, or MNH leaves the server |
 | Website login (name, avatar link, shared server IDs) | You log in on the website | 14 days, or you log out |
+| Your birthday: day and month, never the year | You use `/birthday set` | You use `/birthday remove` or delete your data |
+| Tickets you opened: server, channel, when opened and closed (not the messages) | You open a ticket | MNH leaves the server |
+| Giveaways you entered | You press Enter on a giveaway | You delete your data, or MNH leaves the server |
+| Dashboard changes you made (server, what changed, when) | You change settings on the website's dashboard | You delete your data, the server's newest 100 changes push it out, or MNH leaves the server |
 
 **Not stored:** message text, DMs, your VRChat password (MNH never asks for it), your Discord access token, your IP address (beyond normal short-lived server logs).
 

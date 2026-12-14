@@ -7,11 +7,12 @@ import * as roles from './roles.js';
 import * as music from './music.js';
 import * as moderation from './moderation.js';
 import * as utility from './utility.js';
+import * as community from './community.js';
 
-export const ALL = [about, levels, vrchat, setup, roles, music, moderation, utility].flatMap((m) => m.commands);
+export const ALL = [about, levels, vrchat, setup, roles, music, moderation, utility, community].flatMap((m) => m.commands);
 
 /** Button / select-menu handlers by custom id prefix ("vrc:verify" → module handler). */
-export const COMPONENTS = Object.assign({}, ...[about, levels, vrchat, setup, roles, music, moderation, utility].map((m) => m.components || {}));
+export const COMPONENTS = Object.assign({}, ...[about, levels, vrchat, setup, roles, music, moderation, utility, community].map((m) => m.components || {}));
 
 export function byName() {
   const map = new Map();

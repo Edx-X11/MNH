@@ -3,6 +3,9 @@ import { loadEnvFile, readConfig, configProblems } from './config.js';
 import { logger, setLogLevel } from './log.js';
 import { openStore } from './db.js';
 import { Levels } from './core/levels.js';
+import { Birthdays } from './core/birthdays.js';
+import { Tickets } from './core/tickets.js';
+import { Giveaways } from './core/giveaways.js';
 import { VRChat, Linking } from './services/vrchat.js';
 import { PlayerHistory } from './services/players.js';
 import { MusicManager } from './services/music/player.js';
@@ -23,6 +26,9 @@ const vrchat = new VRChat(cfg.vrchat, store);
 const ctx = {
   cfg, store,
   levels: new Levels(store),
+  birthdays: new Birthdays(store),
+  tickets: new Tickets(store),
+  giveaways: new Giveaways(store),
   vrchat,
   linking: new Linking(store, vrchat),
   players: new PlayerHistory(store),
