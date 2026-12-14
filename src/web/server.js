@@ -20,6 +20,7 @@ const SESSION_DAYS = 14;
 const TYPES = { '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 // Permissions MNH asks for when invited: see the wiki page Permissions.
 export const INVITE_PERMISSIONS = '1099783564374';
+export const SELF_HOST_URL = 'https://github.com/Edx-X11/MNH/wiki/Self-Hosting';
 
 const sign = (secret, v) => crypto.createHmac('sha256', secret).update(v).digest('base64url');
 export function signed(secret, value) { return `${value}.${sign(secret, value)}`; }
@@ -59,7 +60,9 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
   const secret = cfg.web.sessionSecret;
   const secure = cfg.web.publicUrl.startsWith('https://');
   const redirectUri = `${cfg.web.publicUrl}/auth/callback`;
-  const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${cfg.discord.clientId}&scope=bot+applications.commands&permissions=${INVITE_PERMISSIONS}`;
+  // with Public Bot off in the Developer Portal, only the owner can invite MNH: offer the self-hosting guide instead
+  const inviteUrl = cfg.web.publicInvite ? `https://discord.com/oauth2/authorize?client_id=${cfg.discord.clientId}&scope=bot+applications.commands&permissions=${INVITE_PERMISSIONS}` : SELF_HOST_URL;
+  const inviteLabel = cfg.web.publicInvite ? 'Add MNH to a server' : 'Run your own MNH';
 
   // pages search engines may index, and how they connect to the rest of etworks.xyz
   const PUBLIC_PAGES = {
@@ -105,7 +108,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
   const errorPage = (res, s, status, text) => send(res, status, page({ title: 'Oops', user: view(s), body: `<h1>${status === 404 ? 'Not found' : 'Something went wrong'}</h1><div class="card notice">${esc(text)}</div><p><a href="/">Back home</a></p>` }));
   const checkCsrf = (s, form) => s && form.csrf && crypto.timingSafeEqual(Buffer.from(String(form.csrf).padEnd(64).slice(0, 64)), Buffer.from(s.csrf.padEnd(64).slice(0, 64)));
 
-  const dashboard = createDashboard(ctx, { send, redirect, view, errorPage });
+  const dashboard = createDashboard(ctx, { send, redirect, view, errorPage, invite: { url: '/invite', label: inviteLabel, open: cfg.web.publicInvite, selfHost: SELF_HOST_URL } });
 
   // ------------------------------------------------------------------ pages
   function statusBlock() {
@@ -140,11 +143,12 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
   function home(s) {
     const n = ctx.client?.guilds.cache.size ?? 0;
     return page({ title: 'Home', active: '/', user: view(s), seo: seo('/', webPage('/', 'MNH')), body: `<h1>MNH</h1><p>A Discord bot for VRChat communities, <em>competing in the multiverse</em>: link your VRChat account, earn levels, get roles with a click, follow VRChat's status and play music together.</p>
-<p><a class="button" href="${esc(inviteUrl)}">Add MNH to a server</a> ${s ? '<a class="button" href="/me">My profile</a> <a class="button" href="/servers">Manage a server</a>' : '<a class="button" href="/login">Log in with Discord</a>'}</p>
+<p><a class="button" href="${esc(inviteUrl)}">${inviteLabel}</a> ${s ? '<a class="button" href="/me">My profile</a> <a class="button" href="/servers">Manage a server</a>' : '<a class="button" href="/login">Log in with Discord</a>'}</p>
 <div class="grid2"><div class="card"><h3>🔗 VRChat linking</h3><p>Prove which VRChat account is yours with a code in your bio. Servers can give linked members a role.</p></div>
 <div class="card"><h3>⭐ Levels</h3><p>XP for chatting and hanging out in voice, rank cards, leaderboards and level-up roles.</p></div>
 <div class="card"><h3>🎭 Roles</h3><p>Welcome messages, roles on join, and click-an-emoji role panels.</p></div>
 <div class="card"><h3>🎵 Music</h3><p>Radio, SoundCloud and links in voice chat, with a queue and buttons.</p></div></div>
+${cfg.web.publicInvite ? '' : `<div class="card notice"><p>This copy of MNH is only for its owner's own servers for now, so it can't be added to other servers. If you're in one of those servers, log in to see your levels and link VRChat. Want MNH in your server? It's free software: <a href="${SELF_HOST_URL}">run your own copy</a>.</p></div>`}
 <h2>VRChat right now</h2>${playersBlock('day')}<p class="muted">In ${n.toLocaleString('en-GB')} server${n === 1 ? '' : 's'}.</p>` });
   }
 

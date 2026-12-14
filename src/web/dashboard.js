@@ -48,7 +48,7 @@ function duration(sec) {
   return d ? `${d} day${d === 1 ? '' : 's'}, ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
 }
 
-export function createDashboard(ctx, { send, redirect, view, errorPage }) {
+export function createDashboard(ctx, { send, redirect, view, errorPage, invite = { url: '/invite', label: 'Add MNH to a server' } }) {
   const { store } = ctx;
 
   const audit = (guildId, userId, action) => {
@@ -96,7 +96,8 @@ export function createDashboard(ctx, { send, redirect, view, errorPage }) {
     const items = rows.map(({ g }) => `<li><a class="server" href="/servers/${g.id}">${g.iconURL?.() ? `<img src="${esc(g.iconURL({ size: 64, extension: 'png' }))}" alt="" width="40" height="40">` : `<span class="noicon" aria-hidden="true">${esc(g.name.slice(0, 1))}</span>`}<span>${esc(g.name)}</span></a></li>`).join('');
     return page({ title: 'Servers', active: '/servers', user: view(s), body: `<h1>Your servers</h1><p>Servers you share with MNH where you have <strong>Manage Server</strong>. Changes here are the same settings as <code>/setup</code> in Discord.</p>
 ${items ? `<ul class="servers">${items}</ul>` : '<div class="card"><p>None yet. You need Manage Server in a server that has MNH.</p></div>'}
-<p class="muted">Missing one? If you joined it or added MNH after logging in, log out and in again so the list is fresh. <a href="/invite">Add MNH to a server</a>.</p>` });
+<p class="muted">Missing one? If you joined it or added MNH after logging in, log out and in again so the list is fresh. <a href="${esc(invite.url)}">${esc(invite.label)}</a>.</p>
+${invite.open === false ? `<div class="card notice"><p>This copy of MNH is only for its owner's own servers for now. To use the dashboard with your server, <a href="${esc(invite.selfHost)}">run your own copy of MNH</a>: it's free software, and the guide walks you through it.</p></div>` : ''}` });
   }
 
   function overview(s, g) {
