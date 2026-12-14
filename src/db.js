@@ -13,6 +13,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   },
   vrchat: { verifiedRoleId: null, statusChannelId: null, groupId: null, groupName: null, instancesChannelId: null },
   music: { youtube: null, djRoleId: null },
+  birthdays: { enabled: false, channelId: null, roleId: null, timezone: 'Europe/London', message: '🎂 Happy birthday {user}! Have the best day!' },
+  tickets: { categoryId: null, staffRoleId: null },
 });
 
 const SCHEMA = `
@@ -33,6 +35,12 @@ CREATE TABLE IF NOT EXISTS warnings (id INTEGER PRIMARY KEY AUTOINCREMENT, guild
 CREATE TABLE IF NOT EXISTS reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, guild_id TEXT, channel_id TEXT, text TEXT NOT NULL, due_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS player_counts (ts INTEGER PRIMARY KEY, steam INTEGER, vrchat_online INTEGER);
+CREATE TABLE IF NOT EXISTS birthdays (user_id TEXT PRIMARY KEY, month INTEGER NOT NULL, day INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS birthday_given (guild_id TEXT NOT NULL, user_id TEXT NOT NULL, date TEXT NOT NULL, PRIMARY KEY (guild_id, user_id));
+CREATE TABLE IF NOT EXISTS tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, user_id TEXT NOT NULL, channel_id TEXT NOT NULL UNIQUE, opened_at INTEGER NOT NULL, closed_at INTEGER, closed_by TEXT);
+CREATE INDEX IF NOT EXISTS tickets_open ON tickets (guild_id, user_id, closed_at);
+CREATE TABLE IF NOT EXISTS giveaways (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, channel_id TEXT NOT NULL, message_id TEXT, host_id TEXT NOT NULL, prize TEXT NOT NULL, winners INTEGER NOT NULL, ends_at INTEGER NOT NULL, ended INTEGER NOT NULL DEFAULT 0, winner_ids TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS giveaway_entries (giveaway_id INTEGER NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (giveaway_id, user_id));
 CREATE TABLE IF NOT EXISTS dashboard_log (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS dashboard_log_guild ON dashboard_log (guild_id, id);
 CREATE TABLE IF NOT EXISTS web_sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, data TEXT NOT NULL, expires_at INTEGER NOT NULL);
@@ -92,6 +100,9 @@ export class Store {
       pendingVrchat: this.q('SELECT vrc_user_id, display_name, created_at FROM vrchat_pending WHERE user_id = ?').get(userId) || null,
       warnings: this.q('SELECT guild_id, reason, created_at FROM warnings WHERE user_id = ?').all(userId),
       reminders: this.q('SELECT text, due_at FROM reminders WHERE user_id = ?').all(userId),
+      birthday: this.q('SELECT month, day FROM birthdays WHERE user_id = ?').get(userId) || null,
+      tickets: this.q('SELECT guild_id, opened_at, closed_at FROM tickets WHERE user_id = ?').all(userId),
+      giveawayEntries: this.q('SELECT g.guild_id, g.prize, g.ends_at FROM giveaway_entries e JOIN giveaways g ON g.id = e.giveaway_id WHERE e.user_id = ?').all(userId),
       dashboardChanges: this.q('SELECT guild_id, action, at FROM dashboard_log WHERE user_id = ?').all(userId),
     };
   }
@@ -104,12 +115,16 @@ export class Store {
     this.q('DELETE FROM reminders WHERE user_id = ?').run(userId);
     this.q('DELETE FROM web_sessions WHERE user_id = ?').run(userId);
     this.q('DELETE FROM dashboard_log WHERE user_id = ?').run(userId);
+    this.q('DELETE FROM birthdays WHERE user_id = ?').run(userId);
+    this.q('DELETE FROM birthday_given WHERE user_id = ?').run(userId);
+    this.q('DELETE FROM giveaway_entries WHERE user_id = ?').run(userId);
     if (includeWarnings) this.q('DELETE FROM warnings WHERE user_id = ?').run(userId);
   }
 
   /** When the bot leaves a server, its settings and server-specific data go too. */
   forgetGuild(guildId) {
-    for (const t of ['guild_settings', 'levels', 'level_rewards', 'auto_roles', 'reaction_roles', 'warnings', 'dashboard_log']) this.q(`DELETE FROM ${t} WHERE guild_id = ?`).run(guildId);
+    this.q('DELETE FROM giveaway_entries WHERE giveaway_id IN (SELECT id FROM giveaways WHERE guild_id = ?)').run(guildId);
+    for (const t of ['guild_settings', 'levels', 'level_rewards', 'auto_roles', 'reaction_roles', 'warnings', 'dashboard_log', 'birthday_given', 'tickets', 'giveaways']) this.q(`DELETE FROM ${t} WHERE guild_id = ?`).run(guildId);
     this.cache.delete(guildId);
   }
 }

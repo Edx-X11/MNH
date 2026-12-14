@@ -68,13 +68,13 @@ export const commands = [
     data: new SlashCommandBuilder().setName('privacy').setDescription('See or delete the data MNH keeps about you')
       .addSubcommand((s) => s.setName('policy').setDescription('Read the privacy policy'))
       .addSubcommand((s) => s.setName('export').setDescription('Get a copy of your data (sent privately)'))
-      .addSubcommand((s) => s.setName('delete').setDescription('Delete your levels, VRChat link and reminders everywhere')),
+      .addSubcommand((s) => s.setName('delete').setDescription('Delete your levels, VRChat link, birthday and reminders everywhere')),
     guildOnly: false,
     async execute(i, ctx) {
       const sub = i.options.getSubcommand();
       if (sub === 'policy') {
         const url = ctx.cfg.web.enabled ? `${ctx.cfg.web.publicUrl}/privacy` : 'https://github.com/Edx-X11/MNH/blob/main/privacy-policy.md';
-        return respond(i, { embeds: [embed(COLORS.accent).setTitle('MNH privacy').setURL(url).setDescription(`MNH keeps only what its features need: your Discord ID, XP per server, your VRChat link if you make one, reminders and moderation warnings.\n\nRead the full policy: ${url}\nQuestions: admin@etworks.xyz`)] }, { ephemeral: true });
+        return respond(i, { embeds: [embed(COLORS.accent).setTitle('MNH privacy').setURL(url).setDescription(`MNH keeps only what its features need: your Discord ID, XP per server, your VRChat link and birthday if you add them, reminders, tickets and giveaways you took part in, and moderation warnings.\n\nRead the full policy: ${url}\nQuestions: admin@etworks.xyz`)] }, { ephemeral: true });
       }
       if (sub === 'export') {
         const data = { discordUserId: i.user.id, exportedAt: new Date().toISOString(), ...ctx.store.exportUser(i.user.id) };

@@ -40,6 +40,10 @@ Anyone with **Manage Server** (or the server owner), in a server that has MNH. O
 
 Yes. An admin sets the group and a channel with `/setup vrchat group: instances:` or on the dashboard's **VRChat** page. MNH keeps one post up to date with each open group instance, how many people are in it and a link to join. MNH's VRChat account has to be a member of the group, and only group instances (Group Public, Group+ and Group) show.
 
+## Does MNH do birthdays, tickets and giveaways?
+
+Yes. Members add their birthday with `/birthday set` (day and month only, never a year), and servers that run `/setup birthdays` give them a 🎂 Birthday role and a wish on the day. `/setup tickets` adds an **Open a ticket** button that makes a private channel with staff. `/giveaway start` runs a giveaway with an **Enter** button and picks winners at random.
+
 ## How do reaction-role panels work?
 
 Post a message, then use `/reactionrole add` with the message's link (from any channel), an emoji and a role. Members click the emoji to get the role. The dashboard lists every panel under **Role panels**.
@@ -50,7 +54,7 @@ Only if whoever runs that copy of MNH turns it on. On this copy it may be off, i
 
 ## What data does MNH keep, and how do I delete it?
 
-The [privacy policy](/privacy) lists everything. On **My profile** you can download your data or delete it. Deleting removes your levels everywhere, your VRChat link, reminders and your login. Moderation warnings stay with the servers that gave them.
+The [privacy policy](/privacy) lists everything. On **My profile** you can download your data or delete it. Deleting removes your levels everywhere, your VRChat link, your birthday, giveaway entries, reminders and your login. Moderation warnings stay with the servers that gave them.
 
 ## Something's broken. Where do I report it?
 
