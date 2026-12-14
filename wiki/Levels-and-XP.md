@@ -99,6 +99,8 @@ XP per message (15–25) can't be changed with a command yet.
 /levels reset confirm:true               everyone in the server: can't be undone
 ```
 
+XP given or set this way doesn't post a level-up message, but level reward roles are updated. You can also set XP on the website's server dashboard (**Servers → Members**).
+
 ## Turning levels off
 
 `/setup levels enabled:false` stops XP and level-ups. Existing XP is kept, so turning it back on carries on where it stopped. To remove the XP as well, use `/levels reset confirm:true`.

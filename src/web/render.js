@@ -7,8 +7,8 @@ const THEME_LINKS = '<a class="theme-link to-light" href="/theme?set=light" titl
   + '<a class="theme-link to-dark" href="/theme?set=dark" title="Switch to the dark theme" aria-label="Switch to the dark theme">'
   + '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></a>';
 
-export function page({ title, user, body, active = '' }) {
-  const nav = [['/', 'Home'], ['/status', 'VRChat status'], ['/me', 'My profile'], ['/privacy', 'Privacy']]
+export function page({ title, user, body, active = '', wide = false }) {
+  const nav = [['/', 'Home'], ['/status', 'VRChat status'], ['/me', 'My profile'], ['/servers', 'Servers'], ['/faq', 'FAQ'], ['/privacy', 'Privacy']]
     .map(([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const who = user
     ? `<span class="who"><img src="${esc(user.avatar)}" alt="" width="24" height="24">${esc(user.name)}</span><form method="post" action="/logout"><input type="hidden" name="csrf" value="${esc(user.csrf)}"><button class="link">Log out</button></form>`
@@ -16,7 +16,7 @@ export function page({ title, user, body, active = '' }) {
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · MNH</title><meta name="color-scheme" content="dark light"><link rel="stylesheet" href="/static/edx-rose.css"><link rel="stylesheet" href="/static/site.css">
 <link rel="icon" href="/static/icon.svg"></head><body><header><a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">MNH</a><nav>${nav}</nav><div class="account">${THEME_LINKS}${who}</div></header>
-<main>${body}</main><footer>MNH · <a href="https://github.com/Edx-X11/MNH">source (GPL-3.0)</a> · <a href="/terms">terms</a> · <a href="/privacy">privacy</a> · <a href="/theme?set=auto">match my device's theme</a> · themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a> · competing in the multiverse<br>© 2026 <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> · part of <a href="https://etworks.xyz/">etworks.xyz</a></footer></body></html>`;
+<main${wide ? ' class="wide"' : ''}>${body}</main><footer>MNH · <a href="https://github.com/Edx-X11/MNH">source (GPL-3.0)</a> · <a href="/terms">terms</a> · <a href="/privacy">privacy</a> · <a href="/theme?set=auto">match my device's theme</a> · themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a> · competing in the multiverse<br>© 2026 <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> · part of <a href="https://etworks.xyz/">etworks.xyz</a></footer></body></html>`;
 }
 
 /** Line chart as inline SVG. `series`: [{ label, values (null = gap), cls }]. */
