@@ -148,7 +148,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
 <div class="card"><h3>⭐ Levels</h3><p>XP for chatting and hanging out in voice, rank cards, leaderboards and level-up roles.</p></div>
 <div class="card"><h3>🎭 Roles</h3><p>Welcome messages, roles on join, and click-an-emoji role panels.</p></div>
 <div class="card"><h3>🎵 Music</h3><p>Radio, SoundCloud and links in voice chat, with a queue and buttons.</p></div></div>
-${cfg.web.publicInvite ? '' : `<div class="card notice"><p>This copy of MNH is only for its owner's own servers for now, so it can't be added to other servers. If you're in one of those servers, log in to see your levels and link VRChat. Want MNH in your server? It's free software: <a href="${SELF_HOST_URL}">run your own copy</a>.</p></div>`}
+${cfg.web.publicInvite ? '' : `<div class="card notice"><p>This copy of MNH is only for its owner's own servers for now, so it can't be added to other servers. Are you a member of one of them? <a href="/login">Log in with Discord</a> to see your levels and rank, and to link your VRChat account. Want MNH in your own server? It's free software: <a href="${SELF_HOST_URL}">run your own copy</a>.</p></div>`}
 <h2>VRChat right now</h2>${playersBlock('day')}<p class="muted">In ${n.toLocaleString('en-GB')} server${n === 1 ? '' : 's'}.</p>` });
   }
 
