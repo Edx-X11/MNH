@@ -16,7 +16,7 @@ export function page({ title, user, body, active = '' }) {
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · MNH</title><meta name="color-scheme" content="dark light"><link rel="stylesheet" href="/static/edx-rose.css"><link rel="stylesheet" href="/static/site.css">
 <link rel="icon" href="/static/icon.svg"></head><body><header><a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">MNH</a><nav>${nav}</nav><div class="account">${THEME_LINKS}${who}</div></header>
-<main>${body}</main><footer>MNH · <a href="https://github.com/Edx-X11/MNH">source (GPL-3.0)</a> · <a href="/terms">terms</a> · <a href="/privacy">privacy</a> · <a href="/theme?set=auto">match my device's theme</a> · themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a> · competing in the multiverse</footer></body></html>`;
+<main>${body}</main><footer>MNH · <a href="https://github.com/Edx-X11/MNH">source (GPL-3.0)</a> · <a href="/terms">terms</a> · <a href="/privacy">privacy</a> · <a href="/theme?set=auto">match my device's theme</a> · themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a> · competing in the multiverse<br>© 2026 <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> · part of <a href="https://etworks.xyz/">etworks.xyz</a></footer></body></html>`;
 }
 
 /** Line chart as inline SVG. `series`: [{ label, values (null = gap), cls }]. */
