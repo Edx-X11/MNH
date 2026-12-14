@@ -36,6 +36,10 @@ Anyone with **Manage Server** (or the server owner), in a server that has MNH. O
 - MNH needs to be in that server.
 - If you joined the server or added MNH after you logged in, log out and log in again so your server list is fresh.
 
+## Can MNH show who's in our VRChat group's instances?
+
+Yes. An admin sets the group and a channel with `/setup vrchat group: instances:` or on the dashboard's **VRChat** page. MNH keeps one post up to date with each open group instance, how many people are in it and a link to join. MNH's VRChat account has to be a member of the group, and only group instances (Group Public, Group+ and Group) show.
+
 ## How do reaction-role panels work?
 
 Post a message, then use `/reactionrole add` with the message's link (from any channel), an emoji and a role. Members click the emoji to get the role. The dashboard lists every panel under **Role panels**.

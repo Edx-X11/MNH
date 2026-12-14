@@ -4,9 +4,30 @@ import { COLORS } from '../../theme.js';
 import { fillTemplate } from '../../core/template.js';
 import { vars } from '../helpers.js';
 import { youtubeAllowed } from '../../services/music/sources.js';
+import { parseGroupRef } from '../../services/groupinstances.js';
 
 const TEXT = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 const placeholders = 'Placeholders: `{user}` `{username}` `{displayname}` `{server}` `{count}` `{countth}`';
+
+/** Checks a group link or code against VRChat. Returns { id, name } or { problem }. */
+async function findGroupFor(ctx, text) {
+  const ref = parseGroupRef(text);
+  if (!ref) return { problem: 'That isn\'t a VRChat group link, code (like `RBI.1836`) or `grp_` ID.' };
+  if (!ctx.vrchat.configured) return { problem: 'VRChat isn\'t set up on this bot, so it can\'t read group instances.' };
+  try {
+    const g = await ctx.vrchat.findGroup(ref);
+    if (!g?.id) return { problem: 'VRChat doesn\'t know that group. Check the link or code.' };
+    return { id: g.id, name: String(g.name || '').slice(0, 80) || null };
+  } catch (e) { return { problem: e.message || 'VRChat didn\'t answer. Try again in a minute.' }; }
+}
+const found403Hint = (n) => (n.groupId ? '\nMNH\'s VRChat account must be a **member of the group** to see its instances. If the list says it can\'t, invite it in VRChat.' : '');
+
+/** A text channel MNH can post in, or a forum where it can start a post. */
+function canPostOrStart(guild, channel) {
+  if (channel.type !== ChannelType.GuildForum) return canPost(guild, channel);
+  const p = channel.permissionsFor(guild.members.me);
+  return p?.has(PermissionFlagsBits.ViewChannel) && p.has(PermissionFlagsBits.SendMessages) && p.has(PermissionFlagsBits.EmbedLinks);
+}
 
 function canPost(guild, channel) {
   const p = channel.permissionsFor(guild.members.me);
@@ -41,7 +62,10 @@ export const commands = [
       .addSubcommand((s) => s.setName('vrchat').setDescription('VRChat features')
         .addRoleOption((o) => o.setName('verified-role').setDescription('Role for members who linked VRChat'))
         .addChannelOption((o) => o.setName('status-alerts').setDescription('Post VRChat outages and fixes here').addChannelTypes(...TEXT))
-        .addBooleanOption((o) => o.setName('alerts-off').setDescription('Stop status alerts')))
+        .addBooleanOption((o) => o.setName('alerts-off').setDescription('Stop status alerts'))
+        .addStringOption((o) => o.setName('group').setDescription('Your VRChat group: its link, code (like RBI.1836) or grp_ ID').setMaxLength(120))
+        .addChannelOption((o) => o.setName('instances').setDescription('Keep a live list of the group\'s open instances here').addChannelTypes(...TEXT, ChannelType.GuildForum))
+        .addBooleanOption((o) => o.setName('instances-off').setDescription('Stop the live instances list')))
       .addSubcommand((s) => s.setName('music').setDescription('Music')
         .addBooleanOption((o) => o.setName('youtube').setDescription('Allow YouTube in this server (if the bot owner has it on)'))
         .addRoleOption((o) => o.setName('dj-role').setDescription('Only this role (and admins) can skip, stop and change the queue')))
@@ -99,8 +123,19 @@ export const commands = [
         if (role) { const p = roleProblem(i.guild, role); if (p) return replyFail(i, p); patch.verifiedRoleId = role.id; }
         const ch = channel('status-alerts'); if (ch) { if (!canPost(i.guild, ch)) return replyFail(i, `I can't post in ${ch}.`); patch.statusChannelId = ch.id; }
         if (i.options.getBoolean('alerts-off')) patch.statusChannelId = null;
+        const groupText = i.options.getString('group');
+        if (groupText) {
+          await i.deferReply({ flags: 64 }); // VRChat can take a few seconds
+          const found = await findGroupFor(ctx, groupText);
+          if (found.problem) return replyFail(i, found.problem);
+          patch.groupId = found.id; patch.groupName = found.name;
+        }
+        const inst = channel('instances');
+        if (inst) { if (!canPostOrStart(i.guild, inst)) return replyFail(i, `I can't post in ${inst}: give me View Channel, Send Messages and Embed Links there.`); patch.instancesChannelId = inst.id; }
+        if (i.options.getBoolean('instances-off')) patch.instancesChannelId = null;
         const n = S.updateSettings(g, 'vrchat', patch);
-        return replyOk(i, `Verified role: ${n.verifiedRoleId ? `<@&${n.verifiedRoleId}>` : 'none'}\nStatus alerts: ${n.statusChannelId ? `<#${n.statusChannelId}>` : 'off'}`);
+        const live = n.groupId && n.instancesChannelId ? `<#${n.instancesChannelId}> (${n.groupName || 'your group'}, updated every 3 minutes)` : n.instancesChannelId ? 'pick a group with `group:`' : 'off';
+        return replyOk(i, `Verified role: ${n.verifiedRoleId ? `<@&${n.verifiedRoleId}>` : 'none'}\nStatus alerts: ${n.statusChannelId ? `<#${n.statusChannelId}>` : 'off'}\nLive group instances: ${live}${groupText ? found403Hint(n) : ''}`);
       }
       if (sub === 'music') {
         const patch = {};
@@ -120,7 +155,7 @@ export const commands = [
         { name: 'Goodbye', value: `${s.goodbye.enabled ? 'On' : 'Off'} · ${chan(s.goodbye.channelId)}`, inline: true },
         { name: 'Logs', value: chan(s.logs.channelId), inline: true },
         { name: 'Levels', value: `${s.levels.enabled ? 'On' : 'Off'} · ${s.levels.channelId === 'off' ? 'quiet' : chan(s.levels.channelId)}`, inline: true },
-        { name: 'VRChat', value: `Role ${s.vrchat.verifiedRoleId ? `<@&${s.vrchat.verifiedRoleId}>` : '–'} · alerts ${chan(s.vrchat.statusChannelId)}`, inline: true },
+        { name: 'VRChat', value: `Role ${s.vrchat.verifiedRoleId ? `<@&${s.vrchat.verifiedRoleId}>` : '–'} · alerts ${chan(s.vrchat.statusChannelId)} · instances ${s.vrchat.groupId && s.vrchat.instancesChannelId ? chan(s.vrchat.instancesChannelId) : '–'}`, inline: true },
         { name: 'Music', value: `YouTube ${youtubeAllowed(ctx.cfg.music.youtube, s.music.youtube) ? 'on' : 'off'} · DJ ${s.music.djRoleId ? `<@&${s.music.djRoleId}>` : '–'}`, inline: true },
         { name: 'Auto roles', value: auto.length ? auto.map((a) => `<@&${a.role_id}> (${a.target})`).join(' ') : '–', inline: true },
         { name: 'Reaction role messages', value: String(rr), inline: true },

@@ -53,7 +53,11 @@ function fakeGuild(id, name, { managers = [], members = [] } = {}) {
 async function withDash(fn, { youtube = false, publicInvite = true } = {}) {
   const { store, done } = tempStore();
   const env = { DISCORD_CLIENT_ID: '111', DISCORD_CLIENT_SECRET: 'cs', SESSION_SECRET: SECRET, PUBLIC_URL: 'http://localhost', MUSIC_YOUTUBE: youtube ? 'true' : 'false', PUBLIC_INVITE: String(publicInvite) };
-  const vrchat = { configured: true, health: () => ({ configured: true, loggedIn: true, waiting: false }), getUser: async () => null, search: async () => [] };
+  const GRP = 'grp_7ed5e4e2-9bb9-49fc-a490-c0d9afdcc1db';
+  const vrchat = {
+    configured: true, health: () => ({ configured: true, loggedIn: true, waiting: false }), getUser: async () => null, search: async () => [],
+    findGroup: async (ref) => (ref.id === GRP || (ref.shortCode === 'RBI' && ref.discriminator === '1836') ? { id: GRP, name: 'RBIndustries' } : null),
+  };
   const guilds = new Map([
     [G1, fakeGuild(G1, 'RBIndustries <b>&', { managers: [ME], members: ['333333333333333333'] })],
     [G2, fakeGuild(G2, 'Other', { members: [ME] })],
@@ -187,9 +191,9 @@ test('dashboard: saving settings checks everything and logs the change', async (
     // vrchat, logs, music
     assert.equal((await post(u('vrchat'), { role: G1 + '7', alerts: '' })).status, 400);
     assert.equal((await post(u('vrchat'), { role: G1 + '5', alerts: G1 + '2' })).status, 303);
-    assert.deepEqual({ ...store.settings(G1).vrchat }, { verifiedRoleId: G1 + '5', statusChannelId: G1 + '2' });
+    assert.deepEqual([store.settings(G1).vrchat.verifiedRoleId, store.settings(G1).vrchat.statusChannelId], [G1 + '5', G1 + '2']);
     assert.equal((await post(u('vrchat'), { role: '', alerts: '' })).status, 303);
-    assert.deepEqual({ ...store.settings(G1).vrchat }, { verifiedRoleId: null, statusChannelId: null });
+    assert.deepEqual([store.settings(G1).vrchat.verifiedRoleId, store.settings(G1).vrchat.statusChannelId], [null, null]);
     assert.equal((await post(u('logs'), { channel: G1 + '4' })).status, 400, 'a voice channel');
     assert.equal((await post(u('logs'), { channel: G1 + '1' })).status, 303);
     assert.equal(store.settings(G1).logs.channelId, G1 + '1');
@@ -320,4 +324,27 @@ test('invites: a public bot offers the invite, a private one offers the self-hos
     assert.match(home, /<a href="https:\/\/github.com\/Edx-X11\/MNH\/wiki\/Self-Hosting">run your own copy<\/a>/);
     assert.match(await (await get('/servers')).text(), /only for its owner's own servers/);
   }, { publicInvite: false });
+});
+
+test('dashboard: the live group instances setting', async () => {
+  await withDash(async ({ get, post, store, G }) => {
+    G.channels.cache.set(G1 + '0', { id: G1 + '0', name: 'instances', type: 15, guild: G, rawPosition: 9, permissionsFor: () => perms(CAN_POST) });
+    const u = `/servers/${G1}/vrchat`;
+    assert.match(await (await get(u)).text(), /💬 instances/, 'forum channels can be picked');
+    assert.equal((await post(u, { role: '', alerts: '', group: '', instances: G1 + '0' })).status, 400, 'a channel without a group');
+    assert.equal((await post(u, { role: '', alerts: '', group: 'not a group', instances: '' })).status, 400);
+    assert.equal((await post(u, { role: '', alerts: '', group: 'https://vrc.group/NOPE.0000', instances: '' })).status, 400);
+    assert.equal((await post(u, { role: '', alerts: '', group: 'https://vrc.group/RBI.1836', instances: G1 + '3' })).status, 400, 'a channel MNH can\'t post in');
+    assert.equal((await post(u, { role: '', alerts: '', group: 'https://vrc.group/RBI.1836', instances: G1 + '0' })).status, 303);
+    let v = store.settings(G1).vrchat;
+    assert.deepEqual([v.groupId, v.groupName, v.instancesChannelId], ['grp_7ed5e4e2-9bb9-49fc-a490-c0d9afdcc1db', 'RBIndustries', G1 + '0']);
+    const page = await (await get(u)).text();
+    assert.match(page, /value="https:\/\/vrchat.com\/home\/group\/grp_7ed5e4e2-9bb9-49fc-a490-c0d9afdcc1db"/);
+    assert.match(page, /Now: RBIndustries/);
+    assert.equal((await post(u, { role: '', alerts: '', group: 'https://vrchat.com/home/group/grp_7ed5e4e2-9bb9-49fc-a490-c0d9afdcc1db', instances: '' })).status, 303);
+    v = store.settings(G1).vrchat;
+    assert.deepEqual([v.groupId, v.instancesChannelId], ['grp_7ed5e4e2-9bb9-49fc-a490-c0d9afdcc1db', null], 'turning the list off keeps the group');
+    assert.equal((await post(u, { role: '', alerts: '', group: '', instances: '' })).status, 303);
+    assert.equal(store.settings(G1).vrchat.groupId, null);
+  });
 });
