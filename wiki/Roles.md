@@ -51,6 +51,7 @@ You can also use **any existing message** (one of your own announcements, say) i
 - On a panel MNH posted, the list of emoji → role is written into the panel for you.
 - Custom emojis must be from a server MNH is in.
 - Adding the same emoji again changes its role or mode.
+- Use the full message link. A bare message ID only works when you run the command in the same channel as the message.
 
 ### 3. Pick a mode
 

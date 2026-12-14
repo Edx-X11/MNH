@@ -12,7 +12,7 @@ COPY package.json package-lock.json* ./
 RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY src ./src
 COPY scripts ./scripts
-COPY privacy-policy.md terms-of-service.md LICENSE ./
+COPY privacy-policy.md terms-of-service.md faq.md LICENSE ./
 RUN mkdir -p /data && chown node:node /data
 USER node
 VOLUME /data

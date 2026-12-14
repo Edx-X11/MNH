@@ -73,6 +73,9 @@ export class VRChat {
 
   get configured() { return Boolean(this.cfg.username && this.cfg.password); }
 
+  /** For the dashboard: is the bot account logged in, or waiting before it may try again? */
+  health() { return { configured: this.configured, loggedIn: Boolean(this.cookie), waiting: Date.now() < this.loginBlockedUntil }; }
+
   headers(extra = {}) {
     return {
       'User-Agent': `MNH-Discord-Bot/1.0 ${this.cfg.contact}`,

@@ -12,6 +12,7 @@ import { progressBar } from '../core/levels.js';
 import { componentIcon, humanStatus, STATUS_URL } from '../services/vrcstatus.js';
 import { STEAMDB_CHART, fmt } from '../services/players.js';
 import { profileUrl, VRChatError } from '../services/vrchat.js';
+import { createDashboard } from './dashboard.js';
 
 const log = logger('web');
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -74,6 +75,8 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
   const errorPage = (res, s, status, text) => send(res, status, page({ title: 'Oops', user: view(s), body: `<h1>${status === 404 ? 'Not found' : 'Something went wrong'}</h1><div class="card notice">${esc(text)}</div><p><a href="/">Back home</a></p>` }));
   const checkCsrf = (s, form) => s && form.csrf && crypto.timingSafeEqual(Buffer.from(String(form.csrf).padEnd(64).slice(0, 64)), Buffer.from(s.csrf.padEnd(64).slice(0, 64)));
 
+  const dashboard = createDashboard(ctx, { send, redirect, view, errorPage });
+
   // ------------------------------------------------------------------ pages
   function statusBlock() {
     const s = ctx.status.current;
@@ -107,7 +110,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
   function home(s) {
     const n = ctx.client?.guilds.cache.size ?? 0;
     return page({ title: 'Home', active: '/', user: view(s), body: `<h1>MNH</h1><p>A Discord bot for VRChat communities, <em>competing in the multiverse</em>: link your VRChat account, earn levels, get roles with a click, follow VRChat's status and play music together.</p>
-<p><a class="button" href="${esc(inviteUrl)}">Add MNH to a server</a> ${s ? '<a class="button" href="/me">My profile</a>' : '<a class="button" href="/login">Log in with Discord</a>'}</p>
+<p><a class="button" href="${esc(inviteUrl)}">Add MNH to a server</a> ${s ? '<a class="button" href="/me">My profile</a> <a class="button" href="/servers">Manage a server</a>' : '<a class="button" href="/login">Log in with Discord</a>'}</p>
 <div class="grid2"><div class="card"><h3>🔗 VRChat linking</h3><p>Prove which VRChat account is yours with a code in your bio. Servers can give linked members a role.</p></div>
 <div class="card"><h3>⭐ Levels</h3><p>XP for chatting and hanging out in voice, rank cards, leaderboards and level-up roles.</p></div>
 <div class="card"><h3>🎭 Roles</h3><p>Welcome messages, roles on join, and click-an-emoji role panels.</p></div>
@@ -130,7 +133,7 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
       const g = ctx.client?.guilds.cache.get(gid);
       if (!g) continue;
       const r = ctx.levels.rank(gid, s.userId);
-      rows.push(`<tr><td><a href="/leaderboard/${g.id}">${esc(g.name)}</a></td><td class="num">${r.level}</td><td style="width:35%"><div class="bar"><span style="width:${Math.round((r.into / r.needed) * 100)}%"></span></div></td><td class="num">${r.xp ? '#' + r.rank : '–'}</td></tr>`);
+      rows.push(`<tr><td><a href="/leaderboard/${g.id}">${esc(g.name)}</a></td><td class="num">${r.level}</td><td class="progress"><progress max="100" value="${Math.round((r.into / r.needed) * 100)}" aria-label="Progress to the next level">${Math.round((r.into / r.needed) * 100)}%</progress></td><td class="num">${r.xp ? '#' + r.rank : '–'}</td></tr>`);
     }
     return page({ title: 'My profile', active: '/me', user: view(s), body: `<h1>Hi ${esc(s.name)}</h1>${vr}
 <div class="card"><h3>Your levels</h3>${rows.length ? `<table><tr><th>Server</th><th class="num">Level</th><th>Progress</th><th class="num">Rank</th></tr>${rows.join('')}</table>` : '<p class="muted">You aren\'t in any server with MNH yet (or log in again to refresh your server list).</p>'}</div>
@@ -195,8 +198,18 @@ export function createWeb(ctx, { fetchImpl = globalThis.fetch } = {}) {
       return res.end(JSON.stringify({ status: ctx.status.current, players: ctx.players.latest() }));
     }
 
+    if (p === '/servers' || p.startsWith('/servers/')) {
+      let form = {};
+      if (req.method === 'POST') {
+        form = await readForm(req, 8192);
+        if (!s || !checkCsrf(s, form)) return errorPage(res, s, 403, 'Your session expired. Please log in again.');
+      } else if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET, POST' }); return res.end(); }
+      return dashboard.handle(req, res, url, s, form);
+    }
+
     if (req.method === 'GET') {
       if (p === '/') return send(res, 200, home(s));
+      if (p === '/faq') return send(res, 200, doc('faq.md', 'FAQ', s));
       if (p === '/status') return send(res, 200, page({ title: 'VRChat status', active: '/status', user: view(s), body: `<h1>VRChat status</h1>${statusBlock()}<h2>Players</h2>${playersBlock(url.searchParams.get('range'))}` }));
       if (p === '/privacy') return send(res, 200, doc('privacy-policy.md', 'Privacy', s));
       if (p === '/terms') return send(res, 200, doc('terms-of-service.md', 'Terms', s));

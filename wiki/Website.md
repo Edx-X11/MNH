@@ -9,9 +9,31 @@ MNH comes with a small website, themed with E_DX Rose. It runs in the same progr
 | Home | `/` | No | What MNH does, **Add MNH to a server**, current player numbers. |
 | VRChat status | `/status` | No | Everything from status.vrchat.com, incidents, maintenance, and player charts for 24 hours (`?range=day`) or 7 days (`?range=week`). |
 | My profile | `/me` | Yes | Your VRChat link (link, verify, unlink), your level in every server you share with MNH, download or delete your data. |
+| Servers | `/servers` | Yes, with Manage Server | The server dashboard: see [Server dashboard](#server-dashboard) below. |
 | Leaderboard | `/leaderboard/<server id>` | Yes, and you must be in that server | The full leaderboard with names and avatars, 25 per page. |
+| FAQ | `/faq` | No | Answers to common questions for members and admins. |
 | Privacy, Terms | `/privacy`, `/terms` | No | The privacy policy and terms. |
 | Invite | `/invite` | No | Goes straight to Discord's invite page for MNH. |
+
+## Server dashboard
+
+**Servers** lists every server you share with MNH where you have **Manage Server** (or own it). Each server has:
+
+| Section | What you can do |
+| --- | --- |
+| Overview | See whether MNH is online and for how long, whether its VRChat login works, member counts, every setting at a glance, and the last 10 changes made on the dashboard (who, what, when). |
+| Welcome and goodbye | Turn them on or off, pick the channel, edit the message and the optional DM, and see a preview of the saved message filled in for you. |
+| Auto roles | Add roles given on join (for people, bots or everyone) and remove them. |
+| Levels | Turn XP on or off, pick where level-ups go (or nowhere), edit the level-up message, the message cooldown, voice XP and whether members keep every reward role, and add or remove level rewards. |
+| Members | Everyone with XP, 25 per page, with their level, XP and whether they've linked VRChat. Search by the start of a name, and set someone's XP. |
+| VRChat | The role for linked members and the channel for VRChat status alerts. |
+| Logs | The log channel. |
+| Music | The DJ role, and YouTube if the bot owner allows it. |
+| Role panels | Every reaction-role message, with its emojis and roles. Make or change them with `/reactionrole add`. |
+
+These are the same settings as `/setup`, `/autorole` and `/levels`, so a change in one place shows in the other. Every change is checked on the server: Manage Server is checked again with Discord on every page, channels must be ones MNH can post in, and roles must be ones MNH can give (below its own role, not managed by an integration). Auto roles with Administrator are refused.
+
+Setting XP on the dashboard updates level reward roles straight away and doesn't post a level-up message. Members link and unlink VRChat themselves; admins can't do it for them.
 
 ## Logging in
 
@@ -42,4 +64,5 @@ On **My profile**: paste your VRChat profile link or name → **Link** → put t
 
 - No JavaScript at all: the pages are plain HTML and CSS, with a strict Content Security Policy.
 - Every form has an anti-forgery token, and cookies are `HttpOnly` and `SameSite=Lax` (and `Secure` on https).
+- The dashboard keeps the last 100 changes per server (who made them and what changed). They're in **Download my data**, deleted with **Delete my data**, and removed with the rest of a server's data when MNH leaves it.
 - Two cookies, both strictly necessary: `mnh_sid` (your login) and `mnh_state` (protects the login for 10 minutes). No tracking.
